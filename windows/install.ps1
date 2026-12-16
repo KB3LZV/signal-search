@@ -34,6 +34,18 @@ $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'          # makes Invoke-WebRequest much faster on Windows PowerShell 5.1
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
+function Get-File($uri, $outFile) {
+  # retry a few times: GitHub downloads occasionally time out (HTTP 502/504)
+  for ($i = 1; $i -le 4; $i++) {
+    try { Invoke-WebRequest -UseBasicParsing -Uri $uri -OutFile $outFile; return }
+    catch {
+      if ($i -eq 4) { throw }
+      Write-Warning "Download failed ($($_.Exception.Message)); retrying in $(5 * $i) seconds..."
+      Start-Sleep -Seconds (5 * $i)
+    }
+  }
+}
+
 function Say($msg) { Write-Host "`n==> $msg" -ForegroundColor Yellow }
 function Info($msg) { Write-Host "    $msg" }
 
@@ -83,7 +95,7 @@ $Python = Join-Path $CondaDir 'python.exe'
 if (-not (Test-Path $Python)) {
   Say 'Downloading Python (Miniforge)'
   $mf = Join-Path $env:TEMP 'Miniforge3-Windows-x86_64.exe'
-  Invoke-WebRequest -UseBasicParsing -Uri 'https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-Windows-x86_64.exe' -OutFile $mf
+  Get-File 'https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-Windows-x86_64.exe' $mf
   Say 'Installing Python (about a minute)'
   $p = Start-Process -FilePath $mf -Wait -PassThru -ArgumentList "/InstallationType=JustMe /RegisterPython=0 /AddToPath=0 /NoRegistry=1 /NoShortcuts=1 /S /D=$CondaDir"
   if ($p.ExitCode -ne 0 -or -not (Test-Path $Python)) { throw "Miniforge install failed (exit $($p.ExitCode))" }
@@ -117,7 +129,7 @@ if (-not $NoDecoders) {
     if (-not $asset) { throw "no Windows download found in release $($rel.tag_name)" }
     Info "$($rel.tag_name): $($asset.name)"
     $zip = Join-Path $env:TEMP $asset.name
-    Invoke-WebRequest -UseBasicParsing -Uri $asset.browser_download_url -OutFile $zip
+    Get-File $asset.browser_download_url $zip
     $dsdDir = Join-Path $InstallDir 'dsd-fme'
     if (Test-Path $dsdDir) { Remove-Item $dsdDir -Recurse -Force }
     New-Item -ItemType Directory -Force -Path $dsdDir | Out-Null
