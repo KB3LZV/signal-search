@@ -17,21 +17,23 @@ jobs:
       - run: python tests/test_dsp.py
       - run: python tests/smoke_server.py
 
-  linux-32bit:
-    # 32-bit userland, like older Raspberry Pi OS (armhf) installs
+  linux-armhf-32bit:
+    # 32-bit ARM Debian 13, like older Raspberry Pi OS (armhf) installs, run under QEMU
     runs-on: ubuntu-latest
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
-      - name: DSP + end-to-end tests in 32-bit Debian 13
+      - uses: docker/setup-qemu-action@v3
+        with:
+          platforms: arm
+      - name: DSP tests in 32-bit ARM Debian 13
         run: |
-          docker run --rm --dns 8.8.8.8 --dns 1.1.1.1 --platform linux/386 -v "$PWD:/src" -w /src i386/debian:trixie bash -c '
+          docker run --rm --platform linux/arm/v7 -v "$PWD:/src" -w /src arm32v7/debian:trixie bash -c '
             set -e
-            cat /etc/resolv.conf; getent hosts deb.debian.org || echo "DNS lookup failed"
-            apt-get update -qq || (sleep 10 && apt-get update -qq)
-            DEBIAN_FRONTEND=noninteractive apt-get install -y -qq python3-numpy python3-scipy python3-aiohttp python3-websocket >/dev/null
+            apt-get update -qq
+            DEBIAN_FRONTEND=noninteractive apt-get install -y -qq python3-numpy python3-scipy python3-aiohttp >/dev/null
             python3 -c "import sys, platform; print(platform.machine(), 64 if sys.maxsize > 2**32 else 32, \"bit\")"
-            python3 tests/test_dsp.py
-            python3 tests/smoke_server.py'
+            python3 tests/test_dsp.py'
 
   windows:
     runs-on: windows-latest
