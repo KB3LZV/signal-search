@@ -1,0 +1,62 @@
+name: test
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install numpy scipy aiohttp websocket-client
+      - run: python tests/test_dsp.py
+      - run: python tests/smoke_server.py
+
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run the Windows installer (Windows PowerShell 5.1, like a normal PC)
+        shell: powershell
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File windows\install.ps1
+      - name: Check what got installed
+        shell: powershell
+        run: |
+          $d = "$env:LOCALAPPDATA\SignalSearch"
+          Get-ChildItem $d | Format-Table Name
+          if (-not (Test-Path "$d\Start Signal Search.cmd")) { throw "launcher missing" }
+          if (-not (Test-Path ([Environment]::GetFolderPath('Programs') + '\Signal Search.lnk'))) { throw "start menu shortcut missing" }
+          Get-Content "$env:APPDATA\SignalSearch\config.json"
+      - name: DSP tests, end-to-end smoke test and SoapySDR (inside the installed environment)
+        shell: cmd
+        run: |
+          call "%LOCALAPPDATA%\SignalSearch\conda\Scripts\activate.bat" "%LOCALAPPDATA%\SignalSearch\conda"
+          cd /d "%LOCALAPPDATA%\SignalSearch\app"
+          python -c "import SoapySDR, numpy, scipy, aiohttp; print('SoapySDR', SoapySDR.getAPIVersion(), 'numpy', numpy.__version__)" || exit /b 1
+          SoapySDRUtil --info
+          python tests\test_dsp.py || exit /b 1
+          python tests\smoke_server.py || exit /b 1
+      - name: The desktop launcher starts the server
+        shell: powershell
+        run: |
+          $l = "$env:LOCALAPPDATA\SignalSearch\Start Signal Search.cmd"
+          $p = Start-Process -FilePath cmd.exe -ArgumentList '/c', "`"$l`" --demo --port 8091" -PassThru -WindowStyle Hidden
+          $ok = $false
+          for ($i = 0; $i -lt 60; $i++) {
+            Start-Sleep 1
+            try { $r = Invoke-RestMethod http://127.0.0.1:8091/api/state; $ok = $true; break } catch {}
+          }
+          Get-CimInstance Win32_Process -Filter "Name = 'python.exe'" | Stop-Process -Force -ErrorAction SilentlyContinue
+          if (-not $ok) { throw "launcher did not start the server" }
+          "launcher OK: $($r.source.label)"
+      - name: Uninstall
+        shell: powershell
+        run: |
+          powershell -NoProfile -ExecutionPolicy Bypass -File windows\install.ps1 -Uninstall
+          if (Test-Path "$env:LOCALAPPDATA\SignalSearch") { throw "uninstall left files behind" }

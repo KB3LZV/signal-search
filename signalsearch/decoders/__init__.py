@@ -15,6 +15,7 @@ import re
 import shutil
 import socket
 import subprocess
+import sys
 import threading
 import time
 
@@ -38,8 +39,28 @@ EVENT_PATTERNS = [
 ]
 
 
+IS_WINDOWS = sys.platform.startswith("win")
+# hide the console window decoders would otherwise open on Windows
+POPEN_FLAGS = getattr(subprocess, "CREATE_NO_WINDOW", 0) if IS_WINDOWS else 0
+
+
+def _windows_candidates(name):
+    base = os.path.join(os.environ.get("LOCALAPPDATA", ""), "SignalSearch")
+    out = []
+    for sub in ("dsd-fme", "freedv", "bin"):
+        root = os.path.join(base, sub)
+        if os.path.isdir(root):
+            for dirpath, _, files in os.walk(root):
+                if f"{name}.exe" in files:
+                    out.append(os.path.join(dirpath, f"{name}.exe"))
+    return out
+
+
 def find_tool(name: str, configured: str | None = None) -> str | None:
-    for c in (configured, shutil.which(name), f"/usr/local/bin/{name}", os.path.expanduser(f"~/.local/bin/{name}")):
+    cands = [configured, shutil.which(name), f"/usr/local/bin/{name}", os.path.expanduser(f"~/.local/bin/{name}")]
+    if IS_WINDOWS:
+        cands += _windows_candidates(name)
+    for c in cands:
         if c and os.path.isfile(c) and os.access(c, os.X_OK):
             return c
     return None
@@ -122,7 +143,8 @@ class DSDDecoder(_Base):
             args += ["-7", record_dir, "-P"]
         log.info("starting %s", " ".join(args))
         self.proc = subprocess.Popen(args, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL,
-                                     stderr=subprocess.PIPE, bufsize=0)
+                                     stderr=subprocess.PIPE, bufsize=0, creationflags=POPEN_FLAGS,
+                                     cwd=os.path.dirname(exe))
         self.running = True
         self.rs = Rational(3, 2)   # 8 kHz -> 12 kHz
         threading.Thread(target=self._stderr_reader, daemon=True).start()
@@ -153,7 +175,7 @@ class FreeDVDecoder(_Base):
         args = [exe, fdv_mode, "-", "-", "-v"]
         log.info("starting %s", " ".join(args))
         self.proc = subprocess.Popen(args, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                                     stderr=subprocess.PIPE, bufsize=0)
+                                     stderr=subprocess.PIPE, bufsize=0, creationflags=POPEN_FLAGS)
         self.running = True
         self.rs = Rational(3, 2)
         threading.Thread(target=self._stderr_reader, daemon=True).start()

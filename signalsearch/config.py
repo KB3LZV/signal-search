@@ -5,7 +5,16 @@ from __future__ import annotations
 import copy
 import json
 import os
+import sys
 import threading
+
+IS_WINDOWS = sys.platform.startswith("win")
+
+
+def default_config_path():
+    if IS_WINDOWS:
+        return os.path.join(os.environ.get("APPDATA") or os.path.expanduser("~"), "SignalSearch", "config.json")
+    return "~/.config/signal-search/config.json"
 
 SECRET_KEYS = {"repeaterbook_token", "rr_password", "rr_appkey"}
 
@@ -21,7 +30,7 @@ DEFAULTS = {
     "finder": {"radius_km": 60},
     "decoders": {"dsd_path": "", "freedv_path": "", "per_call_recordings": False},
     "rigctl": {"enabled": True, "port": 4532},
-    "recordings_dir": "~/signal-search/recordings",
+    "recordings_dir": "~/Documents/Signal Search/recordings" if IS_WINDOWS else "~/signal-search/recordings",
     "s_meter_offset": 0.0,
     "station": {"callsign": "", "grid": ""},
 }
@@ -38,8 +47,7 @@ def _merge(base, over):
 
 class Config:
     def __init__(self, path: str | None = None):
-        self.path = os.path.expanduser(path or os.environ.get("SIGNAL_SEARCH_CONFIG",
-                                                              "~/.config/signal-search/config.json"))
+        self.path = os.path.expanduser(path or os.environ.get("SIGNAL_SEARCH_CONFIG", default_config_path()))
         self.lock = threading.Lock()
         self.data = copy.deepcopy(DEFAULTS)
         if os.path.exists(self.path):

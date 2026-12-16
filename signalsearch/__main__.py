@@ -30,6 +30,7 @@ def main():
     ap.add_argument("--host")
     ap.add_argument("--port", type=int)
     ap.add_argument("--demo", action="store_true", help="start with the built-in demo band")
+    ap.add_argument("--open", action="store_true", help="open the interface in the default web browser")
     ap.add_argument("--verbose", "-v", action="store_true")
     a = ap.parse_args()
     logging.basicConfig(level=logging.DEBUG if a.verbose else logging.INFO,
@@ -40,10 +41,15 @@ def main():
     host = a.host or cfg["http"]["host"]
     port = a.port or cfg["http"]["port"]
     srv = Server(cfg)
-    print(f"\n  Signal Warden · Signal Search {__version__}")
+    print(f"\n  Signal Warden - Signal Search {__version__}")
+    print(f"  On this computer:  http://localhost:{port}/")
     for ip in lan_ips():
-        print(f"  Open  http://{ip}:{port}/  on any device on your network")
+        print(f"  Other devices:     http://{ip}:{port}/")
     print()
+    if a.open:
+        import threading
+        import webbrowser
+        threading.Timer(2.5, lambda: webbrowser.open(f"http://localhost:{port}/")).start()
     web.run_app(srv.app(), host=host, port=port, print=None, access_log=None)
 
 
