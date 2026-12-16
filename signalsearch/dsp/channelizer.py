@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import numpy as np
 import scipy.fft as sfft
-from numpy.lib.stride_tricks import sliding_window_view
+from numpy.lib.stride_tricks import as_strided
 from scipy import signal
 
 
@@ -36,7 +36,9 @@ class Channelizer:
         if B <= 0:
             self.hist = h
             return None, self.block
-        frames = sliding_window_view(h, self.N)[::self.L][:B]
+        # Overlapping FFT frames as a strided view of only the B frames we need. (sliding_window_view
+        # builds a view of *every* offset first, whose nominal size overflows 32-bit systems.)
+        frames = as_strided(h, shape=(B, self.N), strides=(self.L * h.strides[0], h.strides[0]), writeable=False)
         X = sfft.fft(frames, axis=1, workers=self.workers)
         self.hist = h[B * self.L:].copy()
         b0 = self.block
