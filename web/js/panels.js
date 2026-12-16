@@ -167,21 +167,52 @@ export async function renderSettings(app, body) {
   const sel = h('select', { id: 'srcSel' }, ...devOpts);
   const curKey = `${cfg.source.kind}|${cfg.source.args || ''}`;
   if ([...sel.options].some(o => o.value === curKey)) sel.value = curKey;
+  const PH = {
+    demo: ['', 'No hardware needed'],
+    soapy: ['', ''],
+    rtltcp: ['192.168.1.20:1234', 'Address of a computer running rtl_tcp (default port 1234)'],
+    kiwi: ['kiwi.example.org:8073', 'Address of a KiwiSDR (default port 8073)'],
+    remote: ['driver=remote,remote=192.168.1.20', 'Address of a computer running SoapySDRServer'],
+  };
+  const kindOf = v => v.startsWith('soapy|driver=remote') ? 'remote' : v.split('|')[0];
+  const syncArgs = () => {
+    const v = $('#srcSel').value, k = kindOf(v), inp = $('#srcArgs');
+    inp.placeholder = PH[k][0];
+    $('#srcHint').textContent = PH[k][1];
+    if (k === 'rtltcp' || k === 'kiwi') inp.value = cfg.source.kind === k ? (cfg.source.args || '') : '';
+    else if (k === 'remote') inp.value = 'driver=remote,remote=';
+    else inp.value = v.split('|')[1] || '';
+    inp.disabled = k === 'demo' || k === 'soapy';
+  };
+  sel.onchange = syncArgs;
+  const mods = devs.modules || [];
+  const noRadio = devs.soapy && !devs.devices.length;
   body.append(
     h('h4', {}, 'Receiver hardware'),
-    !devs.soapy ? h('div', { class: 'note' }, 'SoapySDR is not installed, so only the demo band, rtl_tcp and KiwiSDR are available. Run install.sh on the Pi.') : null,
+    !devs.soapy ? h('div', { class: 'note' }, 'SoapySDR is not installed, so only the demo band, rtl_tcp and KiwiSDR are available. Run install.sh on the Pi.') : '',
+    noRadio ? h('div', { class: 'note err', html:
+      '<b>No radio found on this computer.</b> Check these, then press <b>Rescan</b>:' +
+      '<ol style="margin:6px 0 0 18px;padding:0">' +
+      '<li>The SDR is plugged in. On the receiver, <code>lsusb</code> should list it.</li>' +
+      '<li>You <b>rebooted once after installing</b> (frees RTL-SDRs from the TV driver and applies USB permissions).</li>' +
+      `<li>The driver for your radio is installed. Installed now: <b>${esc(mods.filter(m => m !== 'audio').join(', ') || 'none')}</b>. ` +
+      'An RSP1A needs <code>./install.sh --sdrplay …</code>.</li>' +
+      '<li>Running <code>SoapySDRUtil --find</code> on the receiver shows the radio.</li></ol>' }) : '',
     h('div', { class: 'grid2' },
       h('label', { class: 'field' }, 'Device', sel),
-      h('label', { class: 'field' }, 'Address / args', h('input', { type: 'text', id: 'srcArgs', value: cfg.source.args || '', placeholder: 'host:port for rtl_tcp / KiwiSDR' })),
+      h('label', { class: 'field' }, 'Address', h('input', { type: 'text', id: 'srcArgs' }), h('span', { class: 'hint', id: 'srcHint' })),
       h('label', { class: 'field' }, 'Sample rate', h('select', { id: 'srcRate' }, ...((src.rates && src.rates.length ? src.rates : [250e3, 1.024e6, 2.048e6, 2.4e6, 3e6, 6e6, 8e6, 10e6])
         .map(r => h('option', { value: r, selected: Math.abs(r - (src.rate || 0)) < 1 }, `${(r / 1e6).toFixed(3)} MSPS`))))),
       h('label', { class: 'field' }, 'KiwiSDR password (optional)', h('input', { type: 'password', id: 'srcPw' }))),
-    h('div', { class: 'row tight' }, h('button', { class: 'btn small gold', onclick: async () => {
-      const [kind, args0] = $('#srcSel').value.split('|');
-      const args = $('#srcArgs').value || args0;
-      await app.setSource({ kind, args, rate: +$('#srcRate').value, password: $('#srcPw').value });
-      renderSettings(app, body);
-    } }, 'Use this receiver'), h('span', { class: 'hint' }, src.error ? '⚠ ' + src.error : `Now: ${src.label || '—'}`)),
+    h('div', { class: 'row tight' },
+      h('button', { class: 'btn small gold', onclick: async () => {
+        const [kind, args0] = $('#srcSel').value.split('|');
+        const args = $('#srcArgs').disabled ? args0 : $('#srcArgs').value.trim();
+        await app.setSource({ kind, args, rate: +$('#srcRate').value, password: $('#srcPw').value });
+        renderSettings(app, body);
+      } }, 'Use this receiver'),
+      h('button', { class: 'btn small', onclick: () => renderSettings(app, body) }, 'Rescan'),
+      h('span', { class: 'hint' }, src.error ? '⚠ ' + src.error : `Now: ${src.label || '—'}`)),
     h('p', { class: 'hint' }, 'The RSP1A covers 1 kHz–2 GHz including HF. RTL-SDRs need direct sampling (Device panel) for HF. ' +
       'For the Pi 5, 2–3 MSPS leaves plenty of headroom for several receivers.'),
 
@@ -228,6 +259,7 @@ export async function renderSettings(app, body) {
       h('b', {}, 'Source code'), h('a', { href: 'https://github.com/KB3LZV/signal-search', target: '_blank', rel: 'noopener' }, 'github.com/KB3LZV/signal-search'),
       h('b', {}, 'Project page'), h('a', { href: 'https://kb3lzv.us', target: '_blank', rel: 'noopener' }, 'kb3lzv.us')),
     h('p', { class: 'hint' }, 'Signal Search is meant for your home network. Do not forward its port to the internet: it has no login.'));
+  syncArgs();
 }
 
 // ------------------------------------------------------------------ Band search: sweep + search scan

@@ -233,8 +233,13 @@ class App {
   setScanList(l) { this.scanList = l; localStorage.setItem('ss.scanList', JSON.stringify(l)); }
   async setSource(spec) {
     toast('Switching receiver…');
-    try { const r = await api('/api/source', { json: spec }); if (!r.ok) toast(r.error || 'Receiver failed; demo band started instead', true); else toast('Receiver ready'); }
-    catch (e) { toast(e.message, true); }
+    try {
+      const res = await fetch('/api/source', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(spec) });
+      const r = await res.json().catch(() => ({ ok: false, error: `HTTP ${res.status}` }));
+      if (res.status === 400) toast(r.error, true, 5000);
+      else if (!r.ok) toast(`${r.error || 'Receiver failed'} (demo band running instead)`, true, 7000);
+      else toast('Receiver ready');
+    } catch (e) { toast(e.message, true); }
   }
   refreshMarkers() {
     const mk = this.bookmarks.map(b => ({ freq: b.freq, label: b.name, color: '#e6b54f' }));

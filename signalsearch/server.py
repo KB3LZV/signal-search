@@ -417,12 +417,25 @@ class Server:
     async def api_devices(self, request):
         from .sources import soapy
         devs = await self.loop.run_in_executor(None, soapy.enumerate_devices) if soapy.available() else []
-        return web.json_response(dict(soapy=soapy.available(), devices=devs,
+        mods = soapy.loaded_modules() if soapy.available() else []
+        return web.json_response(dict(soapy=soapy.available(), devices=devs, modules=mods,
                                       decoders=decoders.status(self.cfg.data)))
 
     async def api_source(self, request):
         spec = await request.json()
         spec = {k: spec[k] for k in ("kind", "args", "rate", "center", "path", "password", "antenna") if k in spec}
+        args = str(spec.get("args") or "").strip()
+        spec["args"] = args
+        kind = spec.get("kind")
+        need = None
+        if kind == "rtltcp" and not args.split(":")[0]:
+            need = "Enter the rtl_tcp server's address, for example 192.168.1.20:1234"
+        elif kind == "kiwi" and not args.split(":")[0]:
+            need = "Enter the KiwiSDR's address, for example kiwi.example.org:8073"
+        elif kind == "soapy" and "driver=remote" in args and not args.split("remote=")[-1].split(",")[0].strip():
+            need = "Enter the SoapyRemote server's address, for example driver=remote,remote=192.168.1.20"
+        if need:
+            return web.json_response(dict(ok=False, error=need), status=400)
         if spec.get("kind") == "file":
             name = os.path.basename(spec.get("path", ""))
             spec["path"] = os.path.join(self.cfg.recordings_dir, name)

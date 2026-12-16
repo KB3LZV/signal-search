@@ -43,6 +43,22 @@ def make_source(spec: dict):
     raise ValueError(f"unknown source kind {kind}")
 
 
+def friendly_error(spec, e):
+    kind, args = spec.get("kind"), spec.get("args") or ""
+    msg = str(e)
+    if isinstance(e, ConnectionRefusedError):
+        return f"Nothing is listening at {args or 'that address'}. Is the server running there?"
+    if isinstance(e, (TimeoutError, OSError)) and kind in ("rtltcp", "kiwi"):
+        return f"Could not reach {args}: {msg}"
+    if kind == "soapy" and ("no match" in msg.lower() or "not found" in msg.lower()):
+        return "That radio was not found. Check it is plugged in, then press Rescan in Settings."
+    if "usb_claim_interface" in msg or "LIBUSB_ERROR_ACCESS" in msg or "permission" in msg.lower():
+        return "No permission to use the USB radio. Log out and back in (or reboot) after installing."
+    if "busy" in msg.lower() or "LIBUSB_ERROR_BUSY" in msg:
+        return "The radio is in use by another program (or the TV driver). Close it or reboot."
+    return f"{type(e).__name__}: {msg}"
+
+
 class Recorder:
     def __init__(self, path, rate, channels=1):
         self.path = path
@@ -98,8 +114,8 @@ class Engine:
             src = make_source(spec)
             src.open()
         except Exception as e:
-            log.exception("source failed")
-            self.source_error = str(e)
+            log.warning("source failed: %s: %s", type(e).__name__, e)
+            self.source_error = friendly_error(spec, e)
             if spec.get("kind") != "demo":
                 # fall back to the demo band so the UI stays usable
                 src = make_source({"kind": "demo", "center": 146.7e6})

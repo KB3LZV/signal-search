@@ -21,12 +21,48 @@ def available() -> bool:
     return SoapySDR is not None
 
 
+# Radio drivers to look for. Searching driver by driver skips Soapy's "audio" module
+# (which probes every sound card and floods the log with ALSA/JACK errors) and the
+# network discovery done by SoapyRemote.
+RADIO_DRIVERS = ["rtlsdr", "sdrplay", "airspy", "airspyhf", "hackrf", "bladerf", "lime",
+                 "plutosdr", "uhd", "rfspace", "netsdr", "miri", "redpitaya"]
+
+
+def loaded_modules() -> list[str]:
+    """Names of the Soapy modules installed on this machine, e.g. ['rtlsdr', 'sdrplay']."""
+    if SoapySDR is None:
+        return []
+    import os
+    names = set()
+    try:
+        for path in SoapySDR.listModules():
+            base = os.path.basename(path).lower()
+            for prefix in ("lib", ""):
+                if base.startswith(prefix):
+                    base = base[len(prefix):]
+            base = base.split(".")[0].replace("support", "")
+            names.add(base)
+    except Exception:
+        pass
+    return sorted(names)
+
+
 def enumerate_devices() -> list[dict]:
     if SoapySDR is None:
         return []
-    out = []
-    for d in SoapySDR.Device.enumerate():
+    out, seen = [], set()
+    found = []
+    for drv in RADIO_DRIVERS:
+        try:
+            found += list(SoapySDR.Device.enumerate({"driver": drv}))
+        except Exception as e:
+            log.debug("enumerate %s: %s", drv, e)
+    for d in found:
         kw = {k: d[k] for k in d.keys()}
+        key = tuple(sorted(kw.items()))
+        if key in seen:
+            continue
+        seen.add(key)
         label = kw.get("label") or kw.get("product") or kw.get("driver", "device")
         args = ",".join(f"{k}={v}" for k, v in kw.items() if k in ("driver", "serial", "label", "remote", "remote:driver"))
         out.append(dict(kind="soapy", label=label, driver=kw.get("driver"), args=args or f"driver={kw.get('driver')}"))

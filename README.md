@@ -119,6 +119,18 @@ Location comes from what you type, a grid square, a tap on the map, or a USB GPS
 
 Clicking near a detected signal snaps to its centre.
 
+## Troubleshooting
+
+**No radio listed in Settings → Receiver hardware**
+1. Check the SDR is plugged in: `lsusb` should list it (an RTL-SDR shows up as "Realtek RTL2838").
+2. **Reboot once after running install.sh.** The reboot stops the TV-tuner driver from grabbing RTL-SDRs and applies the USB permissions for your user.
+3. Run `SoapySDRUtil --find`. If it doesn't list the radio, the driver is missing: install `soapysdr-module-rtlsdr` (RTL-SDR), run `./install.sh --sdrplay …` (RSP1A), and so on.
+4. Run `rtl_test -t` (RTL-SDR only). "usb_claim_interface error" means the TV driver still has it, so reboot. "Access denied" means your user lacks permission, so log out and back in, or reboot.
+
+**ALSA / JACK / UHD messages in the terminal** are harmless. They come from extra SoapySDR modules that Debian installs, such as the sound-card and USRP drivers.
+
+**rtl_tcp, KiwiSDR and SoapyRemote** are for radios on *another* machine. Choose them only when you have that server's address.
+
 ## Ports and security
 
 - `8073/tcp` web interface. `4532/tcp` rigctl.

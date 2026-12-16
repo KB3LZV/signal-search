@@ -45,6 +45,14 @@ async def run(port):
         async with s.get(base + "/api/devices") as r:
             dev = await r.json()
             check("device list", True, f"soapy={dev['soapy']} devices={len(dev['devices'])} decoders={dev['decoders']}")
+        bad = []
+        for spec in ({"kind": "rtltcp", "args": ""}, {"kind": "kiwi", "args": " "},
+                     {"kind": "soapy", "args": "driver=remote,remote="}):
+            async with s.post(base + "/api/source", json=spec) as r:
+                j = await r.json()
+                if r.status != 400 or "address" not in j.get("error", ""):
+                    bad.append((spec, r.status, j))
+        check("empty network addresses are rejected with a clear message", not bad, str(bad))
         async with s.get(base + "/api/finder?sources=builtin&radius=50") as r:
             fd = await r.json()
             check("finder (built-in channels)", len(fd["results"]) > 50, f"{len(fd['results'])} channels")
