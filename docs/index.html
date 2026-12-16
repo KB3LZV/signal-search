@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Signal Search · Signal Warden web SDR</title>
-<meta name="description" content="Signal Search: an open-source web SDR receiver for the Raspberry Pi 5 and Linux, by KB3LZV. Digital voice, repeater finder, HF band sweep.">
+<meta name="description" content="Signal Search: an open-source web SDR receiver for the Raspberry Pi 5, Linux and Windows, by KB3LZV. Digital voice, repeater finder, HF band sweep.">
 <link rel="icon" href="img/favicon.png">
 <style>
 @font-face{font-family:Exo2;src:url(fonts/exo-2-latin-900-italic.woff2) format("woff2");font-weight:900;font-style:italic}
@@ -82,6 +82,8 @@ cd ~/signal-search
 # RSP1A: download the SDRplay API from sdrplay.com/api, then
 ./install.sh --sdrplay ~/Downloads/SDRplay_RSP_API-Linux-*.run</pre>
 <p>Then open <b>http://&lt;your-pi&gt;:8073</b> on any device on your network. It's meant for home networks: there's no login, so don't expose it to the internet.</p>
+<h2>Install on Windows 10 / 11</h2>
+<p>Download the ZIP from <a href="https://github.com/KB3LZV/signal-search">GitHub</a> (Code &rarr; Download ZIP), extract it and double-click <b>Install Signal Search (Windows).cmd</b>. It adds a <b>Signal Search</b> shortcut that opens the receiver in your browser. RTL-SDR, Airspy, HackRF and DSD-FME digital voice all work on Windows; SDRplay RSPs and FreeDV need the Linux/Pi install for now.</p>
 
 <footer>Signal Search · a Signal Warden project by KB3LZV · <a href="https://github.com/KB3LZV/signal-search">github.com/KB3LZV/signal-search</a></footer>
 </div>

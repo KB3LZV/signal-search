@@ -1,8 +1,9 @@
 <p align="center"><img src="web/img/badge-480.png" width="300" alt="Signal Warden"></p>
 
 <h1 align="center">Signal Search</h1>
-<p align="center"><b>A Signal Warden web SDR receiver for Linux and the Raspberry Pi 5.</b><br>
-Use it on the Pi's own desktop, or from any phone, tablet or computer on your network through a web browser.</p>
+<p align="center"><b>A Signal Warden web SDR receiver for Linux, the Raspberry Pi 5 and Windows.</b><br>
+Use it on the computer it runs on, or from any phone, tablet or computer on your network through a web browser.</p>
+<p align="center"><a href="https://github.com/KB3LZV/signal-search/actions/workflows/test.yml"><img src="https://github.com/KB3LZV/signal-search/actions/workflows/test.yml/badge.svg" alt="tests"></a></p>
 
 <p align="center"><img src="docs/img/screenshot-desktop.png" alt="Signal Search on a desktop browser"></p>
 
@@ -41,7 +42,7 @@ Use it on the Pi's own desktop, or from any phone, tablet or computer on your ne
 
 | Radio | How | Notes |
 |---|---|---|
-| SDRplay RSP1A / RSP1B / RSPdx / RSPduo | SoapySDRPlay3 + SDRplay API | 1 kHz – 2 GHz, HF without an upconverter. The API needs a licence click-through, see below |
+| SDRplay RSP1A / RSP1B / RSPdx / RSPduo | SoapySDRPlay3 + SDRplay API | 1 kHz – 2 GHz, HF without an upconverter. The API needs a licence click-through, see below. **Linux / Pi only for now** |
 | RTL-SDR v3 / v4, Nooelec | SoapyRTLSDR | V4 needs `./install.sh --rtl-v4`. HF via direct sampling (Device panel) |
 | Airspy R2 / Mini / HF+ | SoapyAirspy / SoapyAirspyHF | |
 | HackRF One | SoapyHackRF | |
@@ -72,6 +73,19 @@ Then open `http://<pi-address>:8073/` on any device and choose your radio in **S
 Try it without a radio: `python3 -m signalsearch --demo`
 
 The service runs as `signal-search` (`sudo systemctl status signal-search`). Settings are kept in `~/.config/signal-search/config.json`, readable only by your user.
+
+## Install on Windows 10 / 11
+
+1. On GitHub, click **Code → Download ZIP** and extract it (or `git clone` the repository).
+2. Double-click **`Install Signal Search (Windows).cmd`**. If Windows SmartScreen warns about a downloaded file, choose *More info → Run anyway*.
+3. Windows asks once for permission to add a firewall rule. The rule only covers your home (Private) network, and it lets phones and tablets connect.
+4. Start it from the **Signal Search** shortcut on the desktop or Start menu. Your browser opens at `http://localhost:8073/`.
+
+The installer puts everything in `%LOCALAPPDATA%\SignalSearch`, and no admin rights are needed apart from the firewall rule. It installs a private Python with SoapySDR, the RTL-SDR, Airspy, Airspy HF+, HackRF and SoapyRemote drivers, and DSD-FME for DMR, P25, YSF, NXDN and D-STAR. Settings are kept in `%APPDATA%\SignalSearch` and recordings in `Documents\Signal Search`.
+
+- **RTL-SDR and HackRF** need the WinUSB driver once. Install it with [Zadig](https://zadig.akeo.ie); for an RTL-SDR, choose "Bulk-In, Interface (Interface 0)".
+- **Not on Windows yet:** SDRplay RSPs (there is no ready-made SoapySDR module for Windows) and FreeDV. Use the Pi/Linux install for those, or serve the RSP from a Linux machine with SoapyRemote.
+- Options for PowerShell: `windows\install.ps1 -AutoStart` starts it at log-in, and `-NoDecoders` skips DSD-FME. To uninstall, run `windows\uninstall.cmd`.
 
 ## Setting up the Frequency Finder
 
@@ -123,7 +137,7 @@ aiohttp server: REST API, WebSocket, Frequency Finder (RepeaterBook, RadioRefere
 
 Python 3 + NumPy/SciPy on the server; plain JavaScript (no build step) in the browser; Leaflet for maps. Everything the interface needs, fonts included, is served from the Pi, so it works with no internet. Maps and the online data sources do need internet.
 
-Run the DSP self-tests with `python3 tests/test_dsp.py`.
+Run the tests with `python3 tests/test_dsp.py` and `python3 tests/smoke_server.py`. The smoke test is end-to-end: it starts the server on the demo band and checks the spectrum, audio, receivers, Finder, band sweep and the DSD-FME decoder. GitHub Actions runs both on Linux and on Windows, the Windows run going through the full installer, on every push.
 
 ## Roadmap
 
