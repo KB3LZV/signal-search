@@ -24,8 +24,9 @@ jobs:
       - uses: actions/checkout@v4
       - name: DSP + end-to-end tests in 32-bit Debian 13
         run: |
-          docker run --rm --network host --platform linux/386 -v "$PWD:/src" -w /src i386/debian:trixie bash -c '
+          docker run --rm --dns 8.8.8.8 --dns 1.1.1.1 --platform linux/386 -v "$PWD:/src" -w /src i386/debian:trixie bash -c '
             set -e
+            cat /etc/resolv.conf; getent hosts deb.debian.org || echo "DNS lookup failed"
             apt-get update -qq || (sleep 10 && apt-get update -qq)
             DEBIAN_FRONTEND=noninteractive apt-get install -y -qq python3-numpy python3-scipy python3-aiohttp python3-websocket >/dev/null
             python3 -c "import sys, platform; print(platform.machine(), 64 if sys.maxsize > 2**32 else 32, \"bit\")"
