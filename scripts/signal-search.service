@@ -1,0 +1,16 @@
+[Unit]
+Description=Signal Search (Signal Warden web SDR receiver)
+After=network-online.target sdrplay.service
+Wants=network-online.target
+
+[Service]
+User=@USER@
+WorkingDirectory=@APP_DIR@
+ExecStart=/usr/bin/python3 -m signalsearch
+Restart=on-failure
+RestartSec=3
+Nice=-5
+SupplementaryGroups=plugdev
+
+[Install]
+WantedBy=multi-user.target

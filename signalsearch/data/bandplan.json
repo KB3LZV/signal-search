@@ -1,0 +1,425 @@
+[
+ {
+  "name": "160m",
+  "lo": 1800000,
+  "hi": 2000000,
+  "mode": "LSB",
+  "kind": "ham"
+ },
+ {
+  "name": "80m",
+  "lo": 3500000,
+  "hi": 4000000,
+  "mode": "LSB",
+  "kind": "ham"
+ },
+ {
+  "name": "60m",
+  "lo": 5330000,
+  "hi": 5410000,
+  "mode": "USB",
+  "kind": "ham"
+ },
+ {
+  "name": "40m",
+  "lo": 7000000,
+  "hi": 7300000,
+  "mode": "LSB",
+  "kind": "ham"
+ },
+ {
+  "name": "30m",
+  "lo": 10100000,
+  "hi": 10150000,
+  "mode": "USB",
+  "kind": "ham"
+ },
+ {
+  "name": "20m",
+  "lo": 14000000,
+  "hi": 14350000,
+  "mode": "USB",
+  "kind": "ham"
+ },
+ {
+  "name": "17m",
+  "lo": 18068000,
+  "hi": 18168000,
+  "mode": "USB",
+  "kind": "ham"
+ },
+ {
+  "name": "15m",
+  "lo": 21000000,
+  "hi": 21450000,
+  "mode": "USB",
+  "kind": "ham"
+ },
+ {
+  "name": "12m",
+  "lo": 24890000,
+  "hi": 24990000,
+  "mode": "USB",
+  "kind": "ham"
+ },
+ {
+  "name": "CB",
+  "lo": 26965000,
+  "hi": 27405000,
+  "mode": "AM",
+  "kind": "cb"
+ },
+ {
+  "name": "10m",
+  "lo": 28000000,
+  "hi": 29700000,
+  "mode": "USB",
+  "kind": "ham"
+ },
+ {
+  "name": "6m",
+  "lo": 50000000,
+  "hi": 54000000,
+  "mode": "USB",
+  "kind": "ham"
+ },
+ {
+  "name": "FM BC",
+  "lo": 87800000,
+  "hi": 108000000,
+  "mode": "WFM",
+  "kind": "broadcast"
+ },
+ {
+  "name": "Air",
+  "lo": 118000000,
+  "hi": 137000000,
+  "mode": "AM",
+  "kind": "aviation"
+ },
+ {
+  "name": "2m",
+  "lo": 144000000,
+  "hi": 148000000,
+  "mode": "NFM",
+  "kind": "ham"
+ },
+ {
+  "name": "VHF PS",
+  "lo": 150800000,
+  "hi": 162000000,
+  "mode": "NFM",
+  "kind": "public"
+ },
+ {
+  "name": "Marine",
+  "lo": 156000000,
+  "hi": 157450000,
+  "mode": "NFM",
+  "kind": "marine"
+ },
+ {
+  "name": "WX",
+  "lo": 162400000,
+  "hi": 162550000,
+  "mode": "NFM",
+  "kind": "weather"
+ },
+ {
+  "name": "1.25m",
+  "lo": 222000000,
+  "hi": 225000000,
+  "mode": "NFM",
+  "kind": "ham"
+ },
+ {
+  "name": "70cm",
+  "lo": 420000000,
+  "hi": 450000000,
+  "mode": "NFM",
+  "kind": "ham"
+ },
+ {
+  "name": "UHF PS",
+  "lo": 450000000,
+  "hi": 470000000,
+  "mode": "NFM",
+  "kind": "public"
+ },
+ {
+  "name": "GMRS",
+  "lo": 462550000,
+  "hi": 467725000,
+  "mode": "NFM",
+  "kind": "gmrs"
+ },
+ {
+  "name": "700",
+  "lo": 769000000,
+  "hi": 775000000,
+  "mode": "P25",
+  "kind": "public"
+ },
+ {
+  "name": "800",
+  "lo": 851000000,
+  "hi": 869000000,
+  "mode": "P25",
+  "kind": "public"
+ },
+ {
+  "name": "33cm",
+  "lo": 902000000,
+  "hi": 928000000,
+  "mode": "NFM",
+  "kind": "ham"
+ },
+ {
+  "name": "23cm",
+  "lo": 1240000000,
+  "hi": 1300000000,
+  "mode": "NFM",
+  "kind": "ham"
+ },
+ {
+  "name": "AM BC",
+  "lo": 530000,
+  "hi": 1700000,
+  "mode": "AM",
+  "kind": "broadcast"
+ },
+ {
+  "name": "SW 49m",
+  "lo": 5900000,
+  "hi": 6200000,
+  "mode": "AM",
+  "kind": "broadcast"
+ },
+ {
+  "name": "SW 41m",
+  "lo": 7200000,
+  "hi": 7450000,
+  "mode": "AM",
+  "kind": "broadcast"
+ },
+ {
+  "name": "SW 31m",
+  "lo": 9400000,
+  "hi": 9900000,
+  "mode": "AM",
+  "kind": "broadcast"
+ },
+ {
+  "name": "SW 25m",
+  "lo": 11600000,
+  "hi": 12100000,
+  "mode": "AM",
+  "kind": "broadcast"
+ },
+ {
+  "name": "SW 19m",
+  "lo": 15100000,
+  "hi": 15800000,
+  "mode": "AM",
+  "kind": "broadcast"
+ },
+ {
+  "name": "NOAA APT",
+  "lo": 137000000,
+  "hi": 138000000,
+  "mode": "WFM",
+  "kind": "satellite"
+ },
+ {
+  "name": "CW/Data",
+  "lo": 3500000,
+  "hi": 3600000,
+  "mode": "CW",
+  "kind": "seg-cw",
+  "seg": true
+ },
+ {
+  "name": "Phone",
+  "lo": 3600000,
+  "hi": 4000000,
+  "mode": "USB",
+  "kind": "seg-phone",
+  "seg": true
+ },
+ {
+  "name": "CW/Data",
+  "lo": 7000000,
+  "hi": 7125000,
+  "mode": "CW",
+  "kind": "seg-cw",
+  "seg": true
+ },
+ {
+  "name": "Phone",
+  "lo": 7125000,
+  "hi": 7300000,
+  "mode": "USB",
+  "kind": "seg-phone",
+  "seg": true
+ },
+ {
+  "name": "CW/Data",
+  "lo": 14000000,
+  "hi": 14150000,
+  "mode": "CW",
+  "kind": "seg-cw",
+  "seg": true
+ },
+ {
+  "name": "Phone",
+  "lo": 14150000,
+  "hi": 14350000,
+  "mode": "USB",
+  "kind": "seg-phone",
+  "seg": true
+ },
+ {
+  "name": "CW/Data",
+  "lo": 18068000,
+  "hi": 18110000,
+  "mode": "CW",
+  "kind": "seg-cw",
+  "seg": true
+ },
+ {
+  "name": "Phone",
+  "lo": 18110000,
+  "hi": 18168000,
+  "mode": "USB",
+  "kind": "seg-phone",
+  "seg": true
+ },
+ {
+  "name": "CW/Data",
+  "lo": 21000000,
+  "hi": 21200000,
+  "mode": "CW",
+  "kind": "seg-cw",
+  "seg": true
+ },
+ {
+  "name": "Phone",
+  "lo": 21200000,
+  "hi": 21450000,
+  "mode": "USB",
+  "kind": "seg-phone",
+  "seg": true
+ },
+ {
+  "name": "CW/Data",
+  "lo": 24890000,
+  "hi": 24930000,
+  "mode": "CW",
+  "kind": "seg-cw",
+  "seg": true
+ },
+ {
+  "name": "Phone",
+  "lo": 24930000,
+  "hi": 24990000,
+  "mode": "USB",
+  "kind": "seg-phone",
+  "seg": true
+ },
+ {
+  "name": "CW/Data",
+  "lo": 28000000,
+  "hi": 28300000,
+  "mode": "CW",
+  "kind": "seg-cw",
+  "seg": true
+ },
+ {
+  "name": "Phone",
+  "lo": 28300000,
+  "hi": 29700000,
+  "mode": "USB",
+  "kind": "seg-phone",
+  "seg": true
+ },
+ {
+  "name": "CW/Data",
+  "lo": 50000000,
+  "hi": 50100000,
+  "mode": "CW",
+  "kind": "seg-cw",
+  "seg": true
+ },
+ {
+  "name": "SSB/CW",
+  "lo": 50100000,
+  "hi": 50300000,
+  "mode": "USB",
+  "kind": "seg-phone",
+  "seg": true
+ },
+ {
+  "name": "CW/SSB",
+  "lo": 144000000,
+  "hi": 144300000,
+  "mode": "USB",
+  "kind": "seg-cw",
+  "seg": true
+ },
+ {
+  "name": "SW 120m",
+  "lo": 2300000,
+  "hi": 2495000,
+  "mode": "AM",
+  "kind": "broadcast"
+ },
+ {
+  "name": "SW 90m",
+  "lo": 3200000,
+  "hi": 3400000,
+  "mode": "AM",
+  "kind": "broadcast"
+ },
+ {
+  "name": "SW 75m",
+  "lo": 3900000,
+  "hi": 4000000,
+  "mode": "AM",
+  "kind": "broadcast"
+ },
+ {
+  "name": "SW 60m",
+  "lo": 4750000,
+  "hi": 5060000,
+  "mode": "AM",
+  "kind": "broadcast"
+ },
+ {
+  "name": "SW 22m",
+  "lo": 13570000,
+  "hi": 13870000,
+  "mode": "AM",
+  "kind": "broadcast"
+ },
+ {
+  "name": "SW 16m",
+  "lo": 17480000,
+  "hi": 17900000,
+  "mode": "AM",
+  "kind": "broadcast"
+ },
+ {
+  "name": "SW 13m",
+  "lo": 21450000,
+  "hi": 21850000,
+  "mode": "AM",
+  "kind": "broadcast"
+ },
+ {
+  "name": "SW 11m",
+  "lo": 25670000,
+  "hi": 26100000,
+  "mode": "AM",
+  "kind": "broadcast"
+ }
+]

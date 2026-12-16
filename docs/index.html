@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Signal Search · Signal Warden web SDR</title>
+<meta name="description" content="Signal Search: an open-source web SDR receiver for the Raspberry Pi 5 and Linux, by KB3LZV. Digital voice, repeater finder, HF band sweep.">
+<link rel="icon" href="img/favicon.png">
+<style>
+@font-face{font-family:Exo2;src:url(fonts/exo-2-latin-900-italic.woff2) format("woff2");font-weight:900;font-style:italic}
+@font-face{font-family:Inter;src:url(fonts/inter-latin-400-normal.woff2) format("woff2");font-weight:400}
+@font-face{font-family:Inter;src:url(fonts/inter-latin-600-normal.woff2) format("woff2");font-weight:600}
+:root{--gold:#e6b54f;--amber:#f8ad2b;--cream:#fef5d9;--muted:#8ea6b4;--line:rgba(230,181,79,.22)}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.6 Inter,system-ui,sans-serif;color:var(--cream);
+ background:radial-gradient(1100px 600px at 80% 0%,rgba(248,173,43,.16),transparent 60%),linear-gradient(180deg,#02425c 0%,#051319 38%,#030b10 100%)}
+a{color:var(--gold)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 22px}
+header{display:flex;align-items:center;gap:14px;padding:18px 0}
+header img{height:52px}
+header .wm{font:900 italic 22px Exo2,sans-serif;letter-spacing:.05em;background:linear-gradient(180deg,#fff7dd,#f2cf7a 60%,#d8a03a);-webkit-background-clip:text;background-clip:text;color:transparent}
+header nav{margin-left:auto;display:flex;gap:18px;font-weight:600}
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;padding:40px 0 30px}
+h1{font:900 italic clamp(40px,6vw,68px)/1.02 Exo2,sans-serif;margin:0 0 16px;letter-spacing:.02em;
+ background:linear-gradient(180deg,#fff7dd,#f2cf7a 55%,#d8a03a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:19px;color:#dfe7ea}
+.btns{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
+.btn{display:inline-block;padding:12px 22px;border-radius:12px;font-weight:600;text-decoration:none;border:1px solid var(--line);color:var(--cream);background:rgba(14,48,71,.8)}
+.btn.gold{background:linear-gradient(180deg,#ffd376,#e9a73a 55%,#c8862a);color:#071723;border-color:#ffe2a0;box-shadow:0 0 22px rgba(248,173,43,.35)}
+.badge{width:100%;max-width:440px;justify-self:center;filter:drop-shadow(0 24px 50px rgba(0,0,0,.6))}
+.shot{width:100%;border-radius:14px;border:1px solid var(--line);box-shadow:0 30px 70px rgba(0,0,0,.55);margin:10px 0 50px}
+h2{font:900 italic 28px Exo2,sans-serif;color:var(--gold);letter-spacing:.06em;text-transform:uppercase;margin:40px 0 18px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.card{background:rgba(5,19,25,.72);border:1px solid var(--line);border-radius:14px;padding:18px}
+.card h3{margin:0 0 6px;font-size:17px;color:var(--cream)}
+.card p{margin:0;color:var(--muted);font-size:14.5px}
+pre{background:#020a0f;border:1px solid var(--line);border-radius:12px;padding:16px;overflow:auto;color:#fef5d9;font:14px/1.5 ui-monospace,monospace}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+footer{border-top:1px solid var(--line);margin-top:60px;padding:24px 0 40px;color:var(--muted);font-size:14px}
+@media(max-width:860px){.hero,.two{grid-template-columns:1fr}.grid{grid-template-columns:1fr}.badge{max-width:280px;order:-1}header nav{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><img src="img/badge-480.png" alt="Signal Warden"><div class="wm">SIGNAL SEARCH</div>
+<nav><a href="#features">Features</a><a href="#install">Install</a><a href="https://github.com/KB3LZV/signal-search">GitHub</a></nav></header>
+
+<section class="hero">
+ <div>
+  <h1>Signal Search</h1>
+  <p class="lead">The Signal Warden web SDR receiver. One Raspberry Pi 5 and an SDR become a radio for every screen in the house. It finds repeaters, fire dispatch and shortwave stations near you and tunes them with one tap.</p>
+  <div class="btns"><a class="btn gold" href="https://github.com/KB3LZV/signal-search">Get it on GitHub</a><a class="btn" href="#install">Install on a Pi 5</a></div>
+ </div>
+ <img class="badge" src="img/badge-480.png" alt="Signal Warden badge">
+</section>
+
+<img class="shot" src="img/screenshot-desktop.png" alt="Signal Search running in a desktop browser">
+
+<h2 id="features">What's inside</h2>
+<div class="grid">
+ <div class="card"><h3>Every mode</h3><p>AM, sync AM, USB, LSB, CW, NFM and WFM, plus DMR, P25, YSF, NXDN, D-STAR and FreeDV digital voice.</p></div>
+ <div class="card"><h3>Frequency Finder</h3><p>Set your location by GPS, map or grid square. It finds ham and GMRS repeaters (RepeaterBook) and county public-safety channels (RadioReference), and one tap tunes them.</p></div>
+ <div class="card"><h3>HF band sweep</h3><p>Sweep a whole band, or all of 0.5–30 MHz, into one panorama. Search-scan any range. Auto sideband and the EiBi shortwave schedule are built in.</p></div>
+ <div class="card"><h3>Serious DSP</h3><p>FFT channelizer, drag-to-set filters, look-ahead AGC, noise reduction, auto and manual notch, noise blanker, CTCSS detection.</p></div>
+ <div class="card"><h3>Any device</h3><p>Desktop, tablet or phone on your LAN. Several receivers at once, each device with its own, plus 2D, 3D and waterfall views.</p></div>
+ <div class="card"><h3>Grid-down ready</h3><p>The whole interface is served from the Pi, so it works with no internet. Record audio, IQ or the screen, and link logging software over rigctl.</p></div>
+</div>
+
+<div class="two" style="margin-top:40px">
+ <img class="shot" style="margin:0" src="img/screenshot-3d.png" alt="3D spectrum view">
+ <div>
+  <h2 style="margin-top:0">Radios</h2>
+  <p>SDRplay RSP1A and the RSP family, RTL-SDR v3/v4 and Nooelec, Airspy, HackRF, SoapyRemote, rtl_tcp and KiwiSDR (experimental). There's also a built-in demo band, so you can try it with no hardware.</p>
+  <h2>Open source</h2>
+  <p>Signal Search is GPL-3.0 and built on SoapySDR, DSD-FME, codec2 and Leaflet. Repeater data courtesy of RepeaterBook.com; public-safety data from RadioReference.com.</p>
+ </div>
+</div>
+
+<h2 id="install">Install on a Raspberry Pi 5</h2>
+<pre>git clone https://github.com/KB3LZV/signal-search.git ~/signal-search
+cd ~/signal-search
+./install.sh --decoders
+# RSP1A: download the SDRplay API from sdrplay.com/api, then
+./install.sh --sdrplay ~/Downloads/SDRplay_RSP_API-Linux-*.run</pre>
+<p>Then open <b>http://&lt;your-pi&gt;:8073</b> on any device on your network. It's meant for home networks: there's no login, so don't expose it to the internet.</p>
+
+<footer>Signal Search · a Signal Warden project by KB3LZV · <a href="https://github.com/KB3LZV/signal-search">github.com/KB3LZV/signal-search</a></footer>
+</div>
+</body>
+</html>

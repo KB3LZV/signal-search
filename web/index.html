@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#071723">
+<title>Signal Search · Signal Warden</title>
+<link rel="icon" type="image/png" href="/static/img/favicon.png">
+<link rel="apple-touch-icon" href="/static/img/icon-192.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="/static/vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body>
+
+<!-- ============ splash: audio needs one tap before browsers allow sound ============ -->
+<div id="splash">
+  <div class="splash-inner">
+    <div class="waves"><i></i><i></i><i></i><i></i></div>
+    <img src="/static/img/badge-480.png" alt="Signal Warden" class="splash-badge">
+    <div class="splash-title">SIGNAL SEARCH</div>
+    <div class="splash-sub">Signal Warden web SDR receiver</div>
+    <button id="startBtn" class="btn gold big">Start receiving</button>
+    <div class="splash-note" id="splashNote">Connecting to receiver…</div>
+  </div>
+</div>
+
+<header class="topbar">
+  <div class="brand">
+    <img src="/static/img/badge-180.png" alt="Signal Warden">
+    <div class="brand-text">
+      <div class="wordmark">SIGNAL SEARCH</div>
+      <div class="brand-sub">SIGNAL WARDEN · WEB SDR</div>
+    </div>
+  </div>
+  <button class="devchip" id="devChip" data-panel="settings" title="Receiver hardware">
+    <span class="dot"></span><span id="devLabel">—</span>
+  </button>
+  <nav class="topnav" id="topnav">
+    <button data-panel="search"><svg viewBox="0 0 24 24"><path d="M10 2a8 8 0 0 1 6.3 12.9l5.4 5.4-1.4 1.4-5.4-5.4A8 8 0 1 1 10 2zm0 2a6 6 0 1 0 0 12 6 6 0 0 0 0-12zM5 11h1.5l1-3 2 6 1.5-4.5 1 1.5H15v1h-3.5l-.5-.8L9.5 16 7.5 10 7 12H5z"/></svg><span>Band search</span></button>
+    <button data-panel="finder"><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg><span>Finder</span></button>
+    <button data-panel="signals"><svg viewBox="0 0 24 24"><path d="M3 20h2V10H3zm4 0h2V4H7zm4 0h2v-7h-2zm4 0h2V8h-2zm4 0h2v-4h-2z"/></svg><span>Signals</span></button>
+    <button data-panel="bookmarks"><svg viewBox="0 0 24 24"><path d="M6 2h12v20l-6-4-6 4z"/></svg><span>Memories</span></button>
+    <button data-panel="scanner"><svg viewBox="0 0 24 24"><path d="M12 4a8 8 0 1 0 8 8h-2a6 6 0 1 1-6-6V2l4 3-4 3z"/></svg><span>Scanner</span></button>
+    <button data-panel="shortwave"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm6.9 6h-3a15 15 0 0 0-1.3-3.9A8 8 0 0 1 18.9 8zM12 4a13 13 0 0 1 1.9 4h-3.8A13 13 0 0 1 12 4zM4.3 14a8 8 0 0 1 0-4h3.4a16 16 0 0 0 0 4zm.8 2h3a15 15 0 0 0 1.3 3.9A8 8 0 0 1 5.1 16zm3-8h-3a8 8 0 0 1 4.3-3.9A15 15 0 0 0 8.1 8zM12 20a13 13 0 0 1-1.9-4h3.8A13 13 0 0 1 12 20zm2.3-6H9.7a14 14 0 0 1 0-4h4.6a14 14 0 0 1 0 4zm.3 5.9a15 15 0 0 0 1.3-3.9h3a8 8 0 0 1-4.3 3.9zM16.3 14a16 16 0 0 0 0-4h3.4a8 8 0 0 1 0 4z"/></svg><span>SW Sched</span></button>
+    <button data-panel="recordings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/></svg><span>Recordings</span></button>
+    <button data-panel="settings"><svg viewBox="0 0 24 24"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.7 7.7 0 0 0-1.7-1L15 3h-4l-.4 2.9a7.7 7.7 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.7 7.7 0 0 0 1.7 1L11 21h4l.4-2.9a7.7 7.7 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg><span>Settings</span></button>
+  </nav>
+  <button class="audiobtn" id="audioBtn" title="Mute all audio"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 5V4L8 9zm12.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg></button>
+</header>
+
+<main class="layout">
+  <!-- ================= receiver controls ================= -->
+  <aside class="side" id="side">
+    <div class="sheet-grip"></div>
+    <section class="card">
+      <h3>Receivers</h3>
+      <div class="vfo-tabs" id="vfoTabs"></div>
+    </section>
+
+    <section class="card">
+      <h3>Mode</h3>
+      <div class="modes" id="modeGrid"></div>
+      <div class="row tight"><button class="chip" id="autoSsbBtn" title="LSB below 10 MHz, USB above (USB on 60 m)">Auto sideband</button></div>
+      <div class="row tight" id="freedvRow" hidden>
+        <label>FreeDV mode</label>
+        <select id="freedvMode"><option>700D</option><option>700E</option><option>1600</option><option>700C</option></select>
+      </div>
+    </section>
+
+    <section class="card">
+      <h3>Filter <span class="h-val" id="bwVal"></span></h3>
+      <div class="presets" id="bwPresets"></div>
+      <div class="row"><label>Low</label><input type="range" id="loSlider"><span class="val" id="loVal"></span></div>
+      <div class="row"><label>High</label><input type="range" id="hiSlider"><span class="val" id="hiVal"></span></div>
+      <div class="hint">Or drag the passband edges on the spectrum.</div>
+    </section>
+
+    <section class="card">
+      <h3>AGC &amp; Squelch</h3>
+      <div class="seg" id="agcSeg">
+        <button data-v="fast">Fast</button><button data-v="med">Med</button><button data-v="slow">Slow</button><button data-v="off">Off</button>
+      </div>
+      <div class="row"><label>Squelch</label><input type="range" id="sqSlider" min="-150" max="-20" step="1"><span class="val" id="sqVal"></span></div>
+      <div class="row tight"><button class="chip" id="sqAuto">Auto squelch</button><span class="hint" id="sqHint"></span></div>
+    </section>
+
+    <section class="card">
+      <h3>Noise &amp; DSP</h3>
+      <div class="toggles">
+        <button class="chip" id="nrBtn">Noise reduction</button>
+        <button class="chip" id="anBtn">Auto notch</button>
+        <button class="chip" id="nbBtn">Noise blanker</button>
+        <button class="chip" id="ctBtn">Tone filter</button>
+        <button class="chip" id="deBtn">De-emphasis</button>
+      </div>
+      <div class="row"><label>NR level</label><input type="range" id="nrSlider" min="0" max="1" step="0.05"><span class="val" id="nrVal"></span></div>
+      <div class="row"><label>Notch</label><input type="range" id="notchSlider" min="0" max="3500" step="10"><span class="val" id="notchVal"></span></div>
+      <div class="row"><label>NB level</label><input type="range" id="nbSlider" min="3" max="20" step="0.5"><span class="val" id="nbVal"></span></div>
+    </section>
+
+    <section class="card">
+      <h3>Audio</h3>
+      <div class="row"><label>Volume</label><input type="range" id="volSlider" min="0" max="3" step="0.05"><span class="val" id="volVal"></span></div>
+      <div class="toggles">
+        <button class="chip" id="muteBtn">Mute</button>
+        <button class="chip rec" id="recBtn">● Record audio</button>
+        <button class="chip" id="screenRecBtn">Record screen</button>
+      </div>
+    </section>
+
+    <section class="card" id="digiCard" hidden>
+      <h3>Digital voice</h3>
+      <div class="digi" id="digiInfo"></div>
+      <pre class="digilog" id="digiLog"></pre>
+    </section>
+
+    <section class="card">
+      <h3>Device <span class="h-val" id="devState"></span></h3>
+      <div id="devControls"></div>
+    </section>
+  </aside>
+
+  <!-- ================= radio head + scope ================= -->
+  <section class="main">
+    <div class="radiohead">
+      <div class="freqbox">
+        <div class="freq-top">
+          <span class="vfo-badge" id="vfoBadge">VFO 1</span>
+          <span class="mode-badge" id="modeBadge">NFM</span>
+          <span class="sq-badge" id="sqBadge">SQL</span>
+          <span class="tone-badge" id="toneBadge" hidden></span>
+          <span class="rec-badge" id="recBadge" hidden>REC</span>
+        </div>
+        <div class="freq" id="freq" tabindex="0" title="Scroll or swipe a digit to tune · tap to type a frequency"></div>
+        <div class="freq-bottom">
+          <span id="levelText">—</span>
+          <span id="chanText" class="chan"></span>
+        </div>
+        <input id="freqInput" class="freq-input" hidden inputmode="decimal" placeholder="146.520 or 7074k">
+      </div>
+      <div class="meterbox"><canvas id="smeter" width="380" height="150"></canvas></div>
+      <div class="quick">
+        <div class="quick-row"><span class="qlabel">STEP</span><div class="steps" id="steps"></div></div>
+        <div class="quick-row"><span class="qlabel">BAND</span><div class="bands" id="bands"></div></div>
+      </div>
+    </div>
+
+    <div class="infoline" id="infoline"><span id="infoText">Signal Search ready</span></div>
+
+    <div class="scope" id="scope">
+      <div class="scopebar">
+        <div class="seg small" id="viewSeg"><button data-v="2d">2D</button><button data-v="3d">3D</button><button data-v="wf">WF</button></div>
+        <select id="palette" title="Waterfall colours">
+          <option value="warden">Warden</option><option value="sunset">Sunset</option><option value="classic">Classic</option>
+          <option value="night">Night</option><option value="mono">Mono</option>
+        </select>
+        <div class="seg small"><button id="zoomOut" title="Zoom out">−</button><button id="zoomFit" title="Full span">Span</button><button id="zoomIn" title="Zoom in">+</button></div>
+        <button class="chip small" id="peakBtn">Peak</button>
+        <button class="chip small" id="avgBtn">Avg</button>
+        <button class="chip small on" id="sigBtn">Signals</button>
+        <button class="chip small on" id="autoRangeBtn">Auto range</button>
+        <div class="range-ctl"><label>Floor</label><input type="range" id="floorSlider" min="-160" max="-40" step="1"><label>Range</label><input type="range" id="rangeSlider" min="20" max="120" step="1"></div>
+        <span class="cursor" id="cursorText"></span>
+      </div>
+      <div class="scope-stack" id="scopeStack">
+        <canvas id="spec"></canvas>
+        <canvas id="wf"></canvas>
+        <div class="overlay" id="overlay"></div>
+        <div class="span-label" id="spanLabel"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= slide-over panels ================= -->
+  <div class="drawer" id="drawer">
+    <div class="drawer-head"><h2 id="drawerTitle">Panel</h2><button class="x" id="drawerClose">✕</button></div>
+    <div class="drawer-body" id="drawerBody"></div>
+  </div>
+</main>
+
+<nav class="mobilebar" id="mobilebar">
+  <button data-m="controls"><svg viewBox="0 0 24 24"><path d="M4 7h10v2H4zm0 8h6v2H4zm12-9h2v4h-2zM14 7h6v2h-6zm-2 7h2v4h-2zm2 1h6v2h-6z"/></svg>Controls</button>
+  <button data-panel="finder"><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>Finder</button>
+  <button data-panel="signals"><svg viewBox="0 0 24 24"><path d="M3 20h2V10H3zm4 0h2V4H7zm4 0h2v-7h-2zm4 0h2V8h-2zm4 0h2v-4h-2z"/></svg>Signals</button>
+  <button data-panel="scanner"><svg viewBox="0 0 24 24"><path d="M12 4a8 8 0 1 0 8 8h-2a6 6 0 1 1-6-6V2l4 3-4 3z"/></svg>Scan</button>
+  <button data-m="more"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>More</button>
+</nav>
+
+<div class="toast" id="toast"></div>
+<script src="/static/vendor/leaflet/leaflet.js"></script>
+<script type="module" src="/static/js/app.js"></script>
+</body>
+</html>

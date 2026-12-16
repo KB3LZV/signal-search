@@ -1,0 +1,89 @@
+#!/usr/bin/env bash
+# Signal Search installer for Raspberry Pi 5 (Raspberry Pi OS Bookworm 64-bit), Debian 12 and Ubuntu 24.04.
+#
+#   ./install.sh                         core app + SoapySDR + RTL-SDR/Airspy/HackRF/SoapyRemote modules
+#   ./install.sh --sdrplay ~/Downloads/SDRplay_RSP_API-Linux-3.15.2.run
+#                                        also install the SDRplay API (RSP1A/RSPdx/RSPduo…) + SoapySDRPlay3
+#   ./install.sh --rtl-v4                build the RTL-SDR Blog driver (needed for RTL-SDR Blog V4 dongles)
+#   ./install.sh --decoders              also build DSD-FME and FreeDV (takes ~10 min on a Pi 5)
+#   ./install.sh --no-service            don't install the systemd service
+set -euo pipefail
+
+APP_DIR="$(cd "$(dirname "$0")" && pwd)"
+SDRPLAY_RUN=""; RTL_V4=0; DECODERS=0; SERVICE=1
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --sdrplay) SDRPLAY_RUN="$2"; shift 2 ;;
+    --rtl-v4) RTL_V4=1; shift ;;
+    --decoders) DECODERS=1; shift ;;
+    --no-service) SERVICE=0; shift ;;
+    -h|--help) sed -n '2,12p' "$0"; exit 0 ;;
+    *) echo "unknown option $1"; exit 1 ;;
+  esac
+done
+BUILD="$HOME/.cache/signal-search-build"; mkdir -p "$BUILD"
+
+say() { printf '\n\033[1;33m==> %s\033[0m\n' "$*"; }
+apt_try() { for p in "$@"; do sudo apt-get install -y "$p" >/dev/null 2>&1 && echo "  ✓ $p" || echo "  - $p not available, skipped"; done; }
+
+say "Installing Python and SDR packages"
+sudo apt-get update
+sudo apt-get install -y python3 python3-numpy python3-scipy python3-aiohttp python3-websocket git cmake build-essential
+apt_try python3-soapysdr soapysdr-tools libsoapysdr-dev soapysdr-module-airspy soapysdr-module-airspyhf \
+        soapysdr-module-hackrf soapysdr-module-remote gpsd gpsd-clients
+if [ "$RTL_V4" = 0 ]; then apt_try rtl-sdr soapysdr-module-rtlsdr; fi
+
+# keep the DVB-T TV driver from grabbing RTL-SDR dongles
+if [ ! -e /etc/modprobe.d/rtl-sdr-blacklist.conf ] && [ ! -e /etc/modprobe.d/blacklist-rtl.conf ]; then
+  printf 'blacklist dvb_usb_rtl28xxu\nblacklist rtl2832\nblacklist rtl2830\n' | sudo tee /etc/modprobe.d/blacklist-rtl.conf >/dev/null
+fi
+sudo usermod -aG plugdev "$USER" || true
+
+if [ "$RTL_V4" = 1 ]; then
+  say "Building the RTL-SDR Blog driver (V4 support) and SoapyRTLSDR"
+  sudo apt-get purge -y '^librtlsdr' || true
+  sudo apt-get install -y libusb-1.0-0-dev pkg-config
+  rm -rf "$BUILD/rtl-sdr-blog" "$BUILD/SoapyRTLSDR"
+  git clone --depth 1 https://github.com/rtlsdrblog/rtl-sdr-blog "$BUILD/rtl-sdr-blog"
+  cmake -S "$BUILD/rtl-sdr-blog" -B "$BUILD/rtl-sdr-blog/build" -DINSTALL_UDEV_RULES=ON -DDETACH_KERNEL_DRIVER=ON
+  cmake --build "$BUILD/rtl-sdr-blog/build" -j "$(nproc)" && sudo cmake --install "$BUILD/rtl-sdr-blog/build"
+  sudo ldconfig
+  git clone --depth 1 https://github.com/pothosware/SoapyRTLSDR "$BUILD/SoapyRTLSDR"
+  cmake -S "$BUILD/SoapyRTLSDR" -B "$BUILD/SoapyRTLSDR/build"
+  cmake --build "$BUILD/SoapyRTLSDR/build" -j "$(nproc)" && sudo cmake --install "$BUILD/SoapyRTLSDR/build"
+fi
+
+if [ -n "$SDRPLAY_RUN" ]; then
+  say "Installing the SDRplay API (you will be asked to accept SDRplay's licence)"
+  chmod +x "$SDRPLAY_RUN"
+  sudo "$SDRPLAY_RUN"
+  rm -rf "$BUILD/SoapySDRPlay3"
+  git clone --depth 1 https://github.com/pothosware/SoapySDRPlay3 "$BUILD/SoapySDRPlay3"
+  cmake -S "$BUILD/SoapySDRPlay3" -B "$BUILD/SoapySDRPlay3/build"
+  cmake --build "$BUILD/SoapySDRPlay3/build" -j "$(nproc)" && sudo cmake --install "$BUILD/SoapySDRPlay3/build"
+  sudo systemctl enable --now sdrplay.service 2>/dev/null || sudo systemctl restart sdrplay 2>/dev/null || true
+elif ! SoapySDRUtil --info 2>/dev/null | grep -qi sdrplay; then
+  echo
+  echo "  RSP1A note: SDRplay's API needs a licence click-through, so it can't be downloaded automatically."
+  echo "  Download the Linux API (ARM64 is included) from https://www.sdrplay.com/api/ then run:"
+  echo "      ./install.sh --sdrplay ~/Downloads/SDRplay_RSP_API-Linux-<version>.run"
+fi
+
+if [ "$DECODERS" = 1 ]; then
+  say "Building digital voice decoders"
+  "$APP_DIR/scripts/install-decoders.sh"
+fi
+
+if [ "$SERVICE" = 1 ]; then
+  say "Installing the signal-search service"
+  sed -e "s|@USER@|$USER|g" -e "s|@APP_DIR@|$APP_DIR|g" "$APP_DIR/scripts/signal-search.service" \
+    | sudo tee /etc/systemd/system/signal-search.service >/dev/null
+  sudo systemctl daemon-reload
+  sudo systemctl enable --now signal-search
+fi
+
+IP="$(hostname -I 2>/dev/null | awk '{print $1}')"
+say "Done"
+echo "  Open http://${IP:-<pi-address>}:8073/ on any phone, tablet or computer on your network."
+echo "  Detected radios:"; SoapySDRUtil --find 2>/dev/null | grep -E "driver|label" | sed 's/^/    /' || true
+echo "  If you just plugged in an RTL-SDR for the first time, reboot once so the TV driver blacklist applies."

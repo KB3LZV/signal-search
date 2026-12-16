@@ -1,0 +1,1570 @@
+{
+ "note": "General reference channels (US). Always confirm local use. Includes NIFOG national interoperability channels.",
+ "channels": [
+  {
+   "freq": 162550000,
+   "name": "NOAA Weather Radio WX1",
+   "mode": "NFM",
+   "category": "weather",
+   "tone": "",
+   "offset": 0,
+   "tags": [
+    "NOAA",
+    "Weather"
+   ],
+   "notes": "",
+   "source": "builtin",
+   "service": "reference"
+  },
+  {
+   "freq": 162400000,
+   "name": "NOAA Weather Radio WX2",
+   "mode": "NFM",
+   "category": "weather",
+   "tone": "",
+   "offset": 0,
+   "tags": [
+    "NOAA",
+    "Weather"
+   ],
+   "notes": "",
+   "source": "builtin",
+   "service": "reference"
+  },
+  {
+   "freq": 162475000,
+   "name": "NOAA Weather Radio WX3",
+   "mode": "NFM",
+   "category": "weather",
+   "tone": "",
+   "offset": 0,
+   "tags": [
+    "NOAA",
+    "Weather"
+   ],
+   "notes": "",
+   "source": "builtin",
+   "service": "reference"
+  },
+  {
+   "freq": 162425000,
+   "name": "NOAA Weather Radio WX4",
+   "mode": "NFM",
+   "category": "weather",
+   "tone": "",
+   "offset": 0,
+   "tags": [
+    "NOAA",
+    "Weather"
+   ],
+   "notes": "",
+   "source": "builtin",
+   "service": "reference"
+  },
+  {
+   "freq": 162450000,
+   "name": "NOAA Weather Radio WX5",
+   "mode": "NFM",
+   "category": "weather",
+   "tone": "",
+   "offset": 0,
+   "tags": [
+    "NOAA",
+    "Weather"
+   ],
+   "notes": "",
+   "source": "builtin",
+   "service": "reference"
+  },
+  {
+   "freq": 162500000,
+   "name": "NOAA Weather Radio WX6",
+   "mode": "NFM",
+   "category": "weather",
+   "tone": "",
+   "offset": 0,
+   "tags": [
+    "NOAA",
+    "Weather"
+   ],
+   "notes": "",
+   "source": "builtin",
+   "service": "reference"
+  },
+  {
+   "freq": 162525000,
+   "name": "NOAA Weather Radio WX7",
+   "mode": "NFM",
+   "category": "weather",
+   "tone": "",
+   "offset": 0,
+   "tags": [
+    "NOAA",
+    "Weather"
+   ],
+   "notes": "",
+   "source": "builtin",
+   "service": "reference"
+  },
+  {
+   "freq": 462562500,
+   "name": "GMRS/FRS ch 1",
+   "mode": "NFM",
+   "category": "gmrs",
+   "tone": "",
+   "offset": 0,
+   "tags": [
+    "GMRS",
+    "FRS",
+    "Simplex"
+   ],
+   "notes": "",
+   "source": "builtin",
+   "service": "gmrs"
+  },
+  {
+   "freq": 462587500,
+   "name": "GMRS/FRS ch 2",
+   "mode": "NFM",
+   "category": "gmrs",
+   "tone": "",
+   "offset": 0,
+   "tags": [
+    "GMRS",
+    "FRS",
+    "Simplex"
+   ],
+   "notes": "",
+   "source": "builtin",
+   "service": "gmrs"
+  },
+  {
+   "freq": 462612500,
+   "name": "GMRS/FRS ch 3",
+   "mode": "NFM",
+   "category": "gmrs",
+   "tone": "",
+   "offset": 0,
+   "tags": [
+    "GMRS",
+    "FRS",
+    "Simplex"
+   ],
+   "notes": "",
+   "source": "builtin",
+   "service": "gmrs"
+  },
+  {
+   "freq": 462637500,
+   "name": "GMRS/FRS ch 4",
+   "mode": "NFM",
+   "category": "gmrs",
+   "tone": "",
+   "offset": 0,
+   "tags": [
+    "GMRS",
+    "FRS",
+    "Simplex"
+   ],
+   "notes": "",
+   "source": "builtin",
+   "service": "gmrs"
+  },
+  {
+   "freq": 462662500,
+   "name": "GMRS/FRS ch 5",
+   "mode": "NFM",
+   "category": "gmrs",
+   "tone": "",
+   "offset": 0,
+   "tags": [
+    "GMRS",
+    "FRS",
+    "Simplex"
+   ],
+   "notes": "",
+   "source": "builtin",
+   "service": "gmrs"
+  },
+  {
+   "freq": 462687500,
+   "name": "GMRS/FRS ch 6",
+   "mode": "NFM",
+   "category": "gmrs",
+   "tone": "",
+   "offset": 0,
+   "tags": [
+    "GMRS",
+    "FRS",
+    "Simplex"
+   ],
+   "notes": "",
+   "source": "builtin",
+   "service": "gmrs"
+  },
+  {
+   "freq": 462712500,
+   "name": "GMRS/FRS ch 7",
+   "mode": "NFM",
+   "category": "gmrs",
+   "tone": "",
+   "offset": 0,
+   "tags": [
+    "GMRS",
+    "FRS",
+    "Simplex"
+   ],
+   "notes": "",
+   "source": "builtin",
+   "service": "gmrs"
+  },
+  {
+   "freq": 467562500,
+   "name": "GMRS/FRS ch 8",
+   "mode": "NFM",
+   "category": "gmrs",
+   "tone": "",
+   "offset": 0,
+   "tags": [
+    "GMRS",
+    "FRS",
+    "Simplex"
+   ],
+   "notes": "",
+   "source": "builtin",
+   "service": "gmrs"
+  },
+  {
+   "freq": 467587500,
+   "name": "GMRS/FRS ch 9",
+   "mode": "NFM",
+   "category": "gmrs",
+   "tone": "",
+   "offset": 0,
+   "tags": [
+    "GMRS",
+    "FRS",
+    "Simplex"
+   ],
+   "notes": "",
+   "source": "builtin",
+   "service": "gmrs"
+  },
+  {
+   "freq": 467612500,
+   "name": "GMRS/FRS ch 10",
+   "mode": "NFM",
+   "category": "gmrs",
+   "tone": "",
+   "offset": 0,
+   "tags": [
+    "GMRS",
+    "FRS",
+    "Simplex"
+   ],
+   "notes": "",
+   "source": "builtin",
+   "service": "gmrs"
+  },
+  {
+   "freq": 467637500,
+   "name": "GMRS/FRS ch 11",
+   "mode": "NFM",
+   "category": "gmrs",
+   "tone": "",
+   "offset": 0,
+   "tags": [
+    "GMRS",
+    "FRS",
+    "Simplex"
+   ],
+   "notes": "",
+   "source": "builtin",
+   "service": "gmrs"
+  },
+  {
+   "freq": 467662500,
+   "name": "GMRS/FRS ch 12",
+   "mode": "NFM",
+   "category": "gmrs",
+   "tone": "",
+   "offset": 0,
+   "tags": [
+    "GMRS",
+    "FRS",
+    "Simplex"
+   ],
+   "notes": "",
+   "source": "builtin",
+   "service": "gmrs"
+  },
+  {
+   "freq": 467687500,
+   "name": "GMRS/FRS ch 13",
+   "mode": "NFM",
+   "category": "gmrs",
+   "tone": "",
+   "offset": 0,
+   "tags": [
+    "GMRS",
+    "FRS",
+    "Simplex"
+   ],
+   "notes": "",
+   "source": "builtin",
+   "service": "gmrs"
+  },
+  {
+   "freq": 467712500,
+   "name": "GMRS/FRS ch 14",
+   "mode": "NFM",
+   "category": "gmrs",
+   "tone": "",
+   "offset": 0,
+   "tags": [
+    "GMRS",
+    "FRS",
+    "Simplex"
+   ],
+   "notes": "",
+   "source": "builtin",
+   "service": "gmrs"
+  },
+  {
+   "freq": 462550000,
+   "name": "GMRS/FRS ch 15",
+   "mode": "NFM",
+   "category": "gmrs",
+   "tone": "",
+   "offset": 0,
+   "tags": [
+    "GMRS",
+    "FRS",
+    "Simplex"
+   ],
+   "notes": "",
+   "source": "builtin",
+   "service": "gmrs"
+  },
+  {
+   "freq": 462575000,
+   "name": "GMRS/FRS ch 16",
+   "mode": "NFM",
+   "category": "gmrs",
+   "tone": "",
+   "offset": 0,
+   "tags": [
+    "GMRS",
+    "FRS",
+    "Simplex"
+   ],
+   "notes": "",
+   "source": "builtin",
+   "service": "gmrs"
+  },
+  {
+   "freq": 462600000,
+   "name": "GMRS/FRS ch 17",
+   "mode": "NFM",
+   "category": "gmrs",
+   "tone": "",
+   "offset": 0,
+   "tags": [
+    "GMRS",
+    "FRS",
+    "Simplex"
+   ],
+   "notes": "",
+   "source": "builtin",
+   "service": "gmrs"
+  },
+  {
+   "freq": 462625000,
+   "name": "GMRS/FRS ch 18",
+   "mode": "NFM",
+   "category": "gmrs",
+   "tone": "",
+   "offset": 0,
+   "tags": [
+    "GMRS",
+    "FRS",
+    "Simplex"
+   ],
+   "notes": "",
+   "source": "builtin",
+   "service": "gmrs"
+  },
+  {
+   "freq": 462650000,
+   "name": "GMRS/FRS ch 19",
+   "mode": "NFM",
+   "category": "gmrs",
+   "tone": "",
+   "offset": 0,
+   "tags": [
+    "GMRS",
+    "FRS",
+    "Simplex"
+   ],
+   "notes": "",
+   "source": "builtin",
+   "service": "gmrs"
+  },
+  {
+   "freq": 462675000,
+   "name": "GMRS/FRS ch 20",
+   "mode": "NFM",
+   "category": "gmrs",
+   "tone": "",
+   "offset": 0,
+   "tags": [
+    "GMRS",
+    "FRS",
+    "Simplex"
+   ],
+   "notes": "",
+   "source": "builtin",
+   "service": "gmrs"
+  },
+  {
+   "freq": 462700000,
+   "name": "GMRS/FRS ch 21",
+   "mode": "NFM",
+   "category": "gmrs",
+   "tone": "",
+   "offset": 0,
+   "tags": [
+    "GMRS",
+    "FRS",
+    "Simplex"
+   ],
+   "notes": "",
+   "source": "builtin",
+   "service": "gmrs"
+  },
+  {
+   "freq": 462725000,
+   "name": "GMRS/FRS ch 22",
+   "mode": "NFM",
+   "category": "gmrs",
+   "tone": "",
+   "offset": 0,
+   "tags": [
+    "GMRS",
+    "FRS",
+    "Simplex"
+   ],
+   "notes": "",
+   "source": "builtin",
+   "service": "gmrs"
+  },
+  {
+   "freq": 462550000,
+   "name": "GMRS repeater 15R (out)",
+   "mode": "NFM",
+   "category": "gmrs",
+   "tone": "",
+   "offset": 5000000,
+   "tags": [
+    "GMRS",
+    "Repeater pair"
+   ],
+   "notes": "Input +5 MHz",
+   "source": "builtin",
+   "service": "gmrs"
+  },
+  {
+   "freq": 462575000,
+   "name": "GMRS repeater 16R (out)",
+   "mode": "NFM",
+   "category": "gmrs",
+   "tone": "",
+   "offset": 5000000,
+   "tags": [
+    "GMRS",
+    "Repeater pair"
+   ],
+   "notes": "Input +5 MHz",
+   "source": "builtin",
+   "service": "gmrs"
+  },
+  {
+   "freq": 462600000,
+   "name": "GMRS repeater 17R (out)",
+   "mode": "NFM",
+   "category": "gmrs",
+   "tone": "",
+   "offset": 5000000,
+   "tags": [
+    "GMRS",
+    "Repeater pair"
+   ],
+   "notes": "Input +5 MHz",
+   "source": "builtin",
+   "service": "gmrs"
+  },
+  {
+   "freq": 462625000,
+   "name": "GMRS repeater 18R (out)",
+   "mode": "NFM",
+   "category": "gmrs",
+   "tone": "",
+   "offset": 5000000,
+   "tags": [
+    "GMRS",
+    "Repeater pair"
+   ],
+   "notes": "Input +5 MHz",
+   "source": "builtin",
+   "service": "gmrs"
+  },
+  {
+   "freq": 462650000,
+   "name": "GMRS repeater 19R (out)",
+   "mode": "NFM",
+   "category": "gmrs",
+   "tone": "",
+   "offset": 5000000,
+   "tags": [
+    "GMRS",
+    "Repeater pair"
+   ],
+   "notes": "Input +5 MHz",
+   "source": "builtin",
+   "service": "gmrs"
+  },
+  {
+   "freq": 462675000,
+   "name": "GMRS repeater 20R (out)",
+   "mode": "NFM",
+   "category": "gmrs",
+   "tone": "",
+   "offset": 5000000,
+   "tags": [
+    "GMRS",
+    "Repeater pair"
+   ],
+   "notes": "Input +5 MHz",
+   "source": "builtin",
+   "service": "gmrs"
+  },
+  {
+   "freq": 462700000,
+   "name": "GMRS repeater 21R (out)",
+   "mode": "NFM",
+   "category": "gmrs",
+   "tone": "",
+   "offset": 5000000,
+   "tags": [
+    "GMRS",
+    "Repeater pair"
+   ],
+   "notes": "Input +5 MHz",
+   "source": "builtin",
+   "service": "gmrs"
+  },
+  {
+   "freq": 462725000,
+   "name": "GMRS repeater 22R (out)",
+   "mode": "NFM",
+   "category": "gmrs",
+   "tone": "",
+   "offset": 5000000,
+   "tags": [
+    "GMRS",
+    "Repeater pair"
+   ],
+   "notes": "Input +5 MHz",
+   "source": "builtin",
+   "service": "gmrs"
+  },
+  {
+   "freq": 151820000,
+   "name": "MURS 1",
+   "mode": "NFM",
+   "category": "reference",
+   "tone": "",
+   "offset": 0,
+   "tags": [
+    "MURS"
+   ],
+   "notes": "",
+   "source": "builtin",
+   "service": "reference"
+  },
+  {
+   "freq": 151880000,
+   "name": "MURS 2",
+   "mode": "NFM",
+   "category": "reference",
+   "tone": "",
+   "offset": 0,
+   "tags": [
+    "MURS"
+   ],
+   "notes": "",
+   "source": "builtin",
+   "service": "reference"
+  },
+  {
+   "freq": 151940000,
+   "name": "MURS 3",
+   "mode": "NFM",
+   "category": "reference",
+   "tone": "",
+   "offset": 0,
+   "tags": [
+    "MURS"
+   ],
+   "notes": "",
+   "source": "builtin",
+   "service": "reference"
+  },
+  {
+   "freq": 154570000,
+   "name": "MURS 4",
+   "mode": "NFM",
+   "category": "reference",
+   "tone": "",
+   "offset": 0,
+   "tags": [
+    "MURS"
+   ],
+   "notes": "",
+   "source": "builtin",
+   "service": "reference"
+  },
+  {
+   "freq": 154600000,
+   "name": "MURS 5",
+   "mode": "NFM",
+   "category": "reference",
+   "tone": "",
+   "offset": 0,
+   "tags": [
+    "MURS"
+   ],
+   "notes": "",
+   "source": "builtin",
+   "service": "reference"
+  },
+  {
+   "freq": 146520000,
+   "name": "2 m FM national simplex calling",
+   "mode": "NFM",
+   "category": "ham",
+   "tone": "",
+   "offset": 0,
+   "tags": [
+    "Amateur",
+    "Calling"
+   ],
+   "notes": "",
+   "source": "builtin",
+   "service": "ham"
+  },
+  {
+   "freq": 446000000,
+   "name": "70 cm FM national simplex calling",
+   "mode": "NFM",
+   "category": "ham",
+   "tone": "",
+   "offset": 0,
+   "tags": [
+    "Amateur",
+    "Calling"
+   ],
+   "notes": "",
+   "source": "builtin",
+   "service": "ham"
+  },
+  {
+   "freq": 223500000,
+   "name": "1.25 m FM simplex calling",
+   "mode": "NFM",
+   "category": "ham",
+   "tone": "",
+   "offset": 0,
+   "tags": [
+    "Amateur",
+    "Calling"
+   ],
+   "notes": "",
+   "source": "builtin",
+   "service": "ham"
+  },
+  {
+   "freq": 52525000,
+   "name": "6 m FM simplex calling",
+   "mode": "NFM",
+   "category": "ham",
+   "tone": "",
+   "offset": 0,
+   "tags": [
+    "Amateur",
+    "Calling"
+   ],
+   "notes": "",
+   "source": "builtin",
+   "service": "ham"
+  },
+  {
+   "freq": 29600000,
+   "name": "10 m FM simplex calling",
+   "mode": "NFM",
+   "category": "ham",
+   "tone": "",
+   "offset": 0,
+   "tags": [
+    "Amateur",
+    "Calling"
+   ],
+   "notes": "",
+   "source": "builtin",
+   "service": "ham"
+  },
+  {
+   "freq": 144390000,
+   "name": "APRS (North America)",
+   "mode": "NFM",
+   "category": "ham",
+   "tone": "",
+   "offset": 0,
+   "tags": [
+    "Amateur",
+    "Calling"
+   ],
+   "notes": "",
+   "source": "builtin",
+   "service": "ham"
+  },
+  {
+   "freq": 145800000,
+   "name": "ISS voice downlink",
+   "mode": "NFM",
+   "category": "ham",
+   "tone": "",
+   "offset": 0,
+   "tags": [
+    "Amateur",
+    "Calling"
+   ],
+   "notes": "",
+   "source": "builtin",
+   "service": "ham"
+  },
+  {
+   "freq": 145825000,
+   "name": "ISS APRS digipeater",
+   "mode": "NFM",
+   "category": "ham",
+   "tone": "",
+   "offset": 0,
+   "tags": [
+    "Amateur",
+    "Calling"
+   ],
+   "notes": "",
+   "source": "builtin",
+   "service": "ham"
+  },
+  {
+   "freq": 144200000,
+   "name": "2 m SSB calling",
+   "mode": "USB",
+   "category": "ham",
+   "tone": "",
+   "offset": 0,
+   "tags": [
+    "Amateur",
+    "SSB"
+   ],
+   "notes": "",
+   "source": "builtin",
+   "service": "ham"
+  },
+  {
+   "freq": 50125000,
+   "name": "6 m SSB calling",
+   "mode": "USB",
+   "category": "ham",
+   "tone": "",
+   "offset": 0,
+   "tags": [
+    "Amateur",
+    "SSB"
+   ],
+   "notes": "",
+   "source": "builtin",
+   "service": "ham"
+  },
+  {
+   "freq": 432100000,
+   "name": "70 cm SSB calling",
+   "mode": "USB",
+   "category": "ham",
+   "tone": "",
+   "offset": 0,
+   "tags": [
+    "Amateur",
+    "SSB"
+   ],
+   "notes": "",
+   "source": "builtin",
+   "service": "ham"
+  },
+  {
+   "freq": 1840000,
+   "name": "FT8 160 m",
+   "mode": "USB",
+   "category": "ham",
+   "tone": "",
+   "offset": 0,
+   "tags": [
+    "Amateur",
+    "FT8",
+    "Digital"
+   ],
+   "notes": "",
+   "source": "builtin",
+   "service": "ham"
+  },
+  {
+   "freq": 3573000,
+   "name": "FT8 80 m",
+   "mode": "USB",
+   "category": "ham",
+   "tone": "",
+   "offset": 0,
+   "tags": [
+    "Amateur",
+    "FT8",
+    "Digital"
+   ],
+   "notes": "",
+   "source": "builtin",
+   "service": "ham"
+  },
+  {
+   "freq": 5357000,
+   "name": "FT8 60 m",
+   "mode": "USB",
+   "category": "ham",
+   "tone": "",
+   "offset": 0,
+   "tags": [
+    "Amateur",
+    "FT8",
+    "Digital"
+   ],
+   "notes": "",
+   "source": "builtin",
+   "service": "ham"
+  },
+  {
+   "freq": 7074000,
+   "name": "FT8 40 m",
+   "mode": "USB",
+   "category": "ham",
+   "tone": "",
+   "offset": 0,
+   "tags": [
+    "Amateur",
+    "FT8",
+    "Digital"
+   ],
+   "notes": "",
+   "source": "builtin",
+   "service": "ham"
+  },
+  {
+   "freq": 10136000,
+   "name": "FT8 30 m",
+   "mode": "USB",
+   "category": "ham",
+   "tone": "",
+   "offset": 0,
+   "tags": [
+    "Amateur",
+    "FT8",
+    "Digital"
+   ],
+   "notes": "",
+   "source": "builtin",
+   "service": "ham"
+  },
+  {
+   "freq": 14074000,
+   "name": "FT8 20 m",
+   "mode": "USB",
+   "category": "ham",
+   "tone": "",
+   "offset": 0,
+   "tags": [
+    "Amateur",
+    "FT8",
+    "Digital"
+   ],
+   "notes": "",
+   "source": "builtin",
+   "service": "ham"
+  },
+  {
+   "freq": 18100000,
+   "name": "FT8 17 m",
+   "mode": "USB",
+   "category": "ham",
+   "tone": "",
+   "offset": 0,
+   "tags": [
+    "Amateur",
+    "FT8",
+    "Digital"
+   ],
+   "notes": "",
+   "source": "builtin",
+   "service": "ham"
+  },
+  {
+   "freq": 21074000,
+   "name": "FT8 15 m",
+   "mode": "USB",
+   "category": "ham",
+   "tone": "",
+   "offset": 0,
+   "tags": [
+    "Amateur",
+    "FT8",
+    "Digital"
+   ],
+   "notes": "",
+   "source": "builtin",
+   "service": "ham"
+  },
+  {
+   "freq": 24915000,
+   "name": "FT8 12 m",
+   "mode": "USB",
+   "category": "ham",
+   "tone": "",
+   "offset": 0,
+   "tags": [
+    "Amateur",
+    "FT8",
+    "Digital"
+   ],
+   "notes": "",
+   "source": "builtin",
+   "service": "ham"
+  },
+  {
+   "freq": 28074000,
+   "name": "FT8 10 m",
+   "mode": "USB",
+   "category": "ham",
+   "tone": "",
+   "offset": 0,
+   "tags": [
+    "Amateur",
+    "FT8",
+    "Digital"
+   ],
+   "notes": "",
+   "source": "builtin",
+   "service": "ham"
+  },
+  {
+   "freq": 50313000,
+   "name": "FT8 6 m",
+   "mode": "USB",
+   "category": "ham",
+   "tone": "",
+   "offset": 0,
+   "tags": [
+    "Amateur",
+    "FT8",
+    "Digital"
+   ],
+   "notes": "",
+   "source": "builtin",
+   "service": "ham"
+  },
+  {
+   "freq": 144174000,
+   "name": "FT8 2 m",
+   "mode": "USB",
+   "category": "ham",
+   "tone": "",
+   "offset": 0,
+   "tags": [
+    "Amateur",
+    "FT8",
+    "Digital"
+   ],
+   "notes": "",
+   "source": "builtin",
+   "service": "ham"
+  },
+  {
+   "freq": 3330000,
+   "name": "CHU Canada time",
+   "mode": "AM",
+   "category": "time",
+   "tone": "",
+   "offset": 0,
+   "tags": [
+    "Time signal"
+   ],
+   "notes": "",
+   "source": "builtin",
+   "service": "reference"
+  },
+  {
+   "freq": 7850000,
+   "name": "CHU Canada time",
+   "mode": "AM",
+   "category": "time",
+   "tone": "",
+   "offset": 0,
+   "tags": [
+    "Time signal"
+   ],
+   "notes": "",
+   "source": "builtin",
+   "service": "reference"
+  },
+  {
+   "freq": 14670000,
+   "name": "CHU Canada time",
+   "mode": "AM",
+   "category": "time",
+   "tone": "",
+   "offset": 0,
+   "tags": [
+    "Time signal"
+   ],
+   "notes": "",
+   "source": "builtin",
+   "service": "reference"
+  },
+  {
+   "freq": 2500000,
+   "name": "WWV time",
+   "mode": "AM",
+   "category": "time",
+   "tone": "",
+   "offset": 0,
+   "tags": [
+    "Time signal"
+   ],
+   "notes": "",
+   "source": "builtin",
+   "service": "reference"
+  },
+  {
+   "freq": 5000000,
+   "name": "WWV/WWVH time",
+   "mode": "AM",
+   "category": "time",
+   "tone": "",
+   "offset": 0,
+   "tags": [
+    "Time signal"
+   ],
+   "notes": "",
+   "source": "builtin",
+   "service": "reference"
+  },
+  {
+   "freq": 10000000,
+   "name": "WWV/WWVH time",
+   "mode": "AM",
+   "category": "time",
+   "tone": "",
+   "offset": 0,
+   "tags": [
+    "Time signal"
+   ],
+   "notes": "",
+   "source": "builtin",
+   "service": "reference"
+  },
+  {
+   "freq": 15000000,
+   "name": "WWV/WWVH time",
+   "mode": "AM",
+   "category": "time",
+   "tone": "",
+   "offset": 0,
+   "tags": [
+    "Time signal"
+   ],
+   "notes": "",
+   "source": "builtin",
+   "service": "reference"
+  },
+  {
+   "freq": 20000000,
+   "name": "WWV time",
+   "mode": "AM",
+   "category": "time",
+   "tone": "",
+   "offset": 0,
+   "tags": [
+    "Time signal"
+   ],
+   "notes": "",
+   "source": "builtin",
+   "service": "reference"
+  },
+  {
+   "freq": 25000000,
+   "name": "WWV time",
+   "mode": "AM",
+   "category": "time",
+   "tone": "",
+   "offset": 0,
+   "tags": [
+    "Time signal"
+   ],
+   "notes": "",
+   "source": "builtin",
+   "service": "reference"
+  },
+  {
+   "freq": 121500000,
+   "name": "Aviation emergency (guard)",
+   "mode": "AM",
+   "category": "aviation",
+   "tone": "",
+   "offset": 0,
+   "tags": [
+    "Aviation",
+    "Emergency"
+   ],
+   "notes": "",
+   "source": "builtin",
+   "service": "reference"
+  },
+  {
+   "freq": 122750000,
+   "name": "Air-to-air (fixed wing)",
+   "mode": "AM",
+   "category": "aviation",
+   "tone": "",
+   "offset": 0,
+   "tags": [
+    "Aviation"
+   ],
+   "notes": "",
+   "source": "builtin",
+   "service": "reference"
+  },
+  {
+   "freq": 123025000,
+   "name": "Helicopter air-to-air",
+   "mode": "AM",
+   "category": "aviation",
+   "tone": "",
+   "offset": 0,
+   "tags": [
+    "Aviation"
+   ],
+   "notes": "",
+   "source": "builtin",
+   "service": "reference"
+  },
+  {
+   "freq": 156800000,
+   "name": "Marine ch 16: Distress, safety and calling",
+   "mode": "NFM",
+   "category": "marine",
+   "tone": "",
+   "offset": 0,
+   "tags": [
+    "Marine VHF"
+   ],
+   "notes": "",
+   "source": "builtin",
+   "service": "reference"
+  },
+  {
+   "freq": 156450000,
+   "name": "Marine ch 9: Boater calling",
+   "mode": "NFM",
+   "category": "marine",
+   "tone": "",
+   "offset": 0,
+   "tags": [
+    "Marine VHF"
+   ],
+   "notes": "",
+   "source": "builtin",
+   "service": "reference"
+  },
+  {
+   "freq": 156650000,
+   "name": "Marine ch 13: Bridge-to-bridge navigation",
+   "mode": "NFM",
+   "category": "marine",
+   "tone": "",
+   "offset": 0,
+   "tags": [
+    "Marine VHF"
+   ],
+   "notes": "",
+   "source": "builtin",
+   "service": "reference"
+  },
+  {
+   "freq": 157100000,
+   "name": "Marine ch 22A: Coast Guard liaison",
+   "mode": "NFM",
+   "category": "marine",
+   "tone": "",
+   "offset": 0,
+   "tags": [
+    "Marine VHF"
+   ],
+   "notes": "",
+   "source": "builtin",
+   "service": "reference"
+  },
+  {
+   "freq": 156300000,
+   "name": "Marine ch 6: Intership safety",
+   "mode": "NFM",
+   "category": "marine",
+   "tone": "",
+   "offset": 0,
+   "tags": [
+    "Marine VHF"
+   ],
+   "notes": "",
+   "source": "builtin",
+   "service": "reference"
+  },
+  {
+   "freq": 156425000,
+   "name": "Marine ch 68: Non-commercial",
+   "mode": "NFM",
+   "category": "marine",
+   "tone": "",
+   "offset": 0,
+   "tags": [
+    "Marine VHF"
+   ],
+   "notes": "",
+   "source": "builtin",
+   "service": "reference"
+  },
+  {
+   "freq": 156475000,
+   "name": "Marine ch 69: Non-commercial",
+   "mode": "NFM",
+   "category": "marine",
+   "tone": "",
+   "offset": 0,
+   "tags": [
+    "Marine VHF"
+   ],
+   "notes": "",
+   "source": "builtin",
+   "service": "reference"
+  },
+  {
+   "freq": 156575000,
+   "name": "Marine ch 71: Non-commercial",
+   "mode": "NFM",
+   "category": "marine",
+   "tone": "",
+   "offset": 0,
+   "tags": [
+    "Marine VHF"
+   ],
+   "notes": "",
+   "source": "builtin",
+   "service": "reference"
+  },
+  {
+   "freq": 156625000,
+   "name": "Marine ch 72: Non-commercial ship-to-ship",
+   "mode": "NFM",
+   "category": "marine",
+   "tone": "",
+   "offset": 0,
+   "tags": [
+    "Marine VHF"
+   ],
+   "notes": "",
+   "source": "builtin",
+   "service": "reference"
+  },
+  {
+   "freq": 156925000,
+   "name": "Marine ch 78A: Non-commercial",
+   "mode": "NFM",
+   "category": "marine",
+   "tone": "",
+   "offset": 0,
+   "tags": [
+    "Marine VHF"
+   ],
+   "notes": "",
+   "source": "builtin",
+   "service": "reference"
+  },
+  {
+   "freq": 156525000,
+   "name": "Marine ch 70: DSC (digital calling, data only)",
+   "mode": "NFM",
+   "category": "marine",
+   "tone": "",
+   "offset": 0,
+   "tags": [
+    "Marine VHF"
+   ],
+   "notes": "",
+   "source": "builtin",
+   "service": "reference"
+  },
+  {
+   "freq": 155752500,
+   "name": "VCALL10 national interoperability",
+   "mode": "NFM",
+   "category": "interop",
+   "tone": "156.7",
+   "offset": 0,
+   "tags": [
+    "Interop",
+    "NIFOG"
+   ],
+   "notes": "Simplex/direct; verify local use",
+   "source": "builtin",
+   "service": "reference"
+  },
+  {
+   "freq": 151137500,
+   "name": "VTAC11 national interoperability",
+   "mode": "NFM",
+   "category": "interop",
+   "tone": "156.7",
+   "offset": 0,
+   "tags": [
+    "Interop",
+    "NIFOG"
+   ],
+   "notes": "Simplex/direct; verify local use",
+   "source": "builtin",
+   "service": "reference"
+  },
+  {
+   "freq": 154452500,
+   "name": "VTAC12 national interoperability",
+   "mode": "NFM",
+   "category": "interop",
+   "tone": "156.7",
+   "offset": 0,
+   "tags": [
+    "Interop",
+    "NIFOG"
+   ],
+   "notes": "Simplex/direct; verify local use",
+   "source": "builtin",
+   "service": "reference"
+  },
+  {
+   "freq": 158737500,
+   "name": "VTAC13 national interoperability",
+   "mode": "NFM",
+   "category": "interop",
+   "tone": "156.7",
+   "offset": 0,
+   "tags": [
+    "Interop",
+    "NIFOG"
+   ],
+   "notes": "Simplex/direct; verify local use",
+   "source": "builtin",
+   "service": "reference"
+  },
+  {
+   "freq": 159472500,
+   "name": "VTAC14 national interoperability",
+   "mode": "NFM",
+   "category": "interop",
+   "tone": "156.7",
+   "offset": 0,
+   "tags": [
+    "Interop",
+    "NIFOG"
+   ],
+   "notes": "Simplex/direct; verify local use",
+   "source": "builtin",
+   "service": "reference"
+  },
+  {
+   "freq": 453212500,
+   "name": "UCALL40 national interoperability",
+   "mode": "NFM",
+   "category": "interop",
+   "tone": "156.7",
+   "offset": 0,
+   "tags": [
+    "Interop",
+    "NIFOG"
+   ],
+   "notes": "Simplex/direct; verify local use",
+   "source": "builtin",
+   "service": "reference"
+  },
+  {
+   "freq": 453462500,
+   "name": "UTAC41 national interoperability",
+   "mode": "NFM",
+   "category": "interop",
+   "tone": "156.7",
+   "offset": 0,
+   "tags": [
+    "Interop",
+    "NIFOG"
+   ],
+   "notes": "Simplex/direct; verify local use",
+   "source": "builtin",
+   "service": "reference"
+  },
+  {
+   "freq": 453712500,
+   "name": "UTAC42 national interoperability",
+   "mode": "NFM",
+   "category": "interop",
+   "tone": "156.7",
+   "offset": 0,
+   "tags": [
+    "Interop",
+    "NIFOG"
+   ],
+   "notes": "Simplex/direct; verify local use",
+   "source": "builtin",
+   "service": "reference"
+  },
+  {
+   "freq": 453862500,
+   "name": "UTAC43 national interoperability",
+   "mode": "NFM",
+   "category": "interop",
+   "tone": "156.7",
+   "offset": 0,
+   "tags": [
+    "Interop",
+    "NIFOG"
+   ],
+   "notes": "Simplex/direct; verify local use",
+   "source": "builtin",
+   "service": "reference"
+  },
+  {
+   "freq": 851012500,
+   "name": "8CALL90 national interoperability",
+   "mode": "NFM",
+   "category": "interop",
+   "tone": "156.7",
+   "offset": 0,
+   "tags": [
+    "Interop",
+    "NIFOG"
+   ],
+   "notes": "Simplex/direct; verify local use",
+   "source": "builtin",
+   "service": "reference"
+  },
+  {
+   "freq": 851512500,
+   "name": "8TAC91 national interoperability",
+   "mode": "NFM",
+   "category": "interop",
+   "tone": "156.7",
+   "offset": 0,
+   "tags": [
+    "Interop",
+    "NIFOG"
+   ],
+   "notes": "Simplex/direct; verify local use",
+   "source": "builtin",
+   "service": "reference"
+  },
+  {
+   "freq": 852012500,
+   "name": "8TAC92 national interoperability",
+   "mode": "NFM",
+   "category": "interop",
+   "tone": "156.7",
+   "offset": 0,
+   "tags": [
+    "Interop",
+    "NIFOG"
+   ],
+   "notes": "Simplex/direct; verify local use",
+   "source": "builtin",
+   "service": "reference"
+  },
+  {
+   "freq": 852512500,
+   "name": "8TAC93 national interoperability",
+   "mode": "NFM",
+   "category": "interop",
+   "tone": "156.7",
+   "offset": 0,
+   "tags": [
+    "Interop",
+    "NIFOG"
+   ],
+   "notes": "Simplex/direct; verify local use",
+   "source": "builtin",
+   "service": "reference"
+  },
+  {
+   "freq": 853012500,
+   "name": "8TAC94 national interoperability",
+   "mode": "NFM",
+   "category": "interop",
+   "tone": "156.7",
+   "offset": 0,
+   "tags": [
+    "Interop",
+    "NIFOG"
+   ],
+   "notes": "Simplex/direct; verify local use",
+   "source": "builtin",
+   "service": "reference"
+  },
+  {
+   "freq": 27065000,
+   "name": "CB ch 9 (emergency)",
+   "mode": "AM",
+   "category": "reference",
+   "tone": "",
+   "offset": 0,
+   "tags": [
+    "CB"
+   ],
+   "notes": "",
+   "source": "builtin",
+   "service": "reference"
+  },
+  {
+   "freq": 27185000,
+   "name": "CB ch 19 (highway)",
+   "mode": "AM",
+   "category": "reference",
+   "tone": "",
+   "offset": 0,
+   "tags": [
+    "CB"
+   ],
+   "notes": "",
+   "source": "builtin",
+   "service": "reference"
+  }
+ ]
+}

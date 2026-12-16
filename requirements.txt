@@ -1,0 +1,6 @@
+# On Raspberry Pi OS / Debian use the apt packages instead (install.sh does this):
+#   python3-numpy python3-scipy python3-aiohttp python3-websocket python3-soapysdr
+numpy>=1.24
+scipy>=1.10
+aiohttp>=3.8
+websocket-client>=1.5   # KiwiSDR source only

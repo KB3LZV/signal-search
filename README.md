@@ -1,0 +1,151 @@
+<p align="center"><img src="web/img/badge-480.png" width="300" alt="Signal Warden"></p>
+
+<h1 align="center">Signal Search</h1>
+<p align="center"><b>A Signal Warden web SDR receiver for Linux and the Raspberry Pi 5.</b><br>
+Use it on the Pi's own desktop, or from any phone, tablet or computer on your network through a web browser.</p>
+
+<p align="center"><img src="docs/img/screenshot-desktop.png" alt="Signal Search on a desktop browser"></p>
+
+---
+
+## What it does
+
+- **Every common mode.** AM, synchronous AM, USB, LSB, CW, narrow FM and broadcast FM. Digital voice covers DMR, P25 Phase 1, YSF (Fusion), NXDN 48/96, D-STAR and FreeDV (700D/700E/1600/700C). There's an "auto" digital mode too.
+- **Better DSP.** A shared FFT channelizer gives brick-wall channel filters and runs several receivers at once on a Pi 5. Each receiver has adjustable passband edges you can drag on the spectrum, fast/medium/slow AGC with look-ahead, and spectral noise reduction. There's also an automatic notch for carriers and heterodynes, a manual notch, a wideband noise blanker, a CTCSS tone filter, FM de-emphasis, and automatic or manual squelch.
+- **Frequency Finder.** Set your location by typing coordinates or a grid square, tapping the map, or using a USB GPS (gpsd). It then lists the repeaters and channels around you on a map:
+  - Amateur and GMRS repeaters from **RepeaterBook**
+  - County fire, EMS, law, interop and public-works channels from **RadioReference**
+  - Built-in reference channels: NOAA weather, GMRS/FRS, MURS, marine VHF, NIFOG interop, calling frequencies and FT8.
+
+  One tap tunes the channel in the right mode. You can also save channels to Memories or add them to the scanner.
+- **HF and band searching**
+  - *Band sweep* steps the radio across a whole band, or all of 0.5–30 MHz, and builds one wide panorama of the activity.
+  - *Search scan* steps a receiver through a range and stops on anything that opens the squelch.
+  - *Signals* lists live detections with an activity log.
+  - The *shortwave schedule* (EiBi) shows which broadcasters are on air now.
+  - *Auto sideband* picks LSB below 10 MHz and USB above it.
+  - The band plan overlay marks the CW/data and phone segments.
+- **Scanner and Memories.** Memories are shared by every device on your network. The scanner has dwell and hold times and exports to CSV.
+- **Multi-receiver.** Each browser gets its own receiver inside the captured span, and you can add more. You can listen to any receiver from any device.
+- **Recording.** Record a receiver's audio to WAV or wideband IQ to WAV, then play IQ back as a source. You can save each digital call as its own file. You can also record the screen with audio to `.webm`.
+- **Interface.** It uses the Signal Warden palette and has:
+  - 2D, 3D-terrain or waterfall-only views with 5 colour palettes
+  - an analog S-meter and seven-segment frequency digits you scroll or swipe
+  - pinch-zoom on phones
+  - an installable web app (PWA)
+- **Rig control.** A Hamlib "NET rigctl"-compatible port (4532) lets logging programs and Gpredict follow or set the frequency.
+
+<p align="center"><img src="docs/img/screenshot-3d.png" width="70%" alt="3D spectrum"> <img src="docs/img/screenshot-mobile.png" width="22%" alt="Phone"></p>
+
+## Supported radios
+
+| Radio | How | Notes |
+|---|---|---|
+| SDRplay RSP1A / RSP1B / RSPdx / RSPduo | SoapySDRPlay3 + SDRplay API | 1 kHz – 2 GHz, HF without an upconverter. The API needs a licence click-through, see below |
+| RTL-SDR v3 / v4, Nooelec | SoapyRTLSDR | V4 needs `./install.sh --rtl-v4`. HF via direct sampling (Device panel) |
+| Airspy R2 / Mini / HF+ | SoapyAirspy / SoapyAirspyHF | |
+| HackRF One | SoapyHackRF | |
+| SoapyRemote server | SoapyRemote | any Soapy radio on another machine |
+| rtl_tcp server | built in | no extra modules needed |
+| KiwiSDR | built in (experimental) | ~12 kHz IQ; retunes the Kiwi as you tune |
+| IQ recordings | built in | 2-channel WAV, `.cu8`, `.cs16`, `.cf32` |
+| Demo band | built in | synthetic 2 m and HF signals for trying it without hardware |
+
+## Install on a Raspberry Pi 5
+
+Raspberry Pi OS Bookworm **64-bit** (Debian 12 and Ubuntu 24.04 work too):
+
+```bash
+git clone https://github.com/KB3LZV/signal-search.git ~/signal-search
+cd ~/signal-search
+./install.sh --decoders            # core + SoapySDR + DSD-FME + FreeDV (~10 min)
+```
+
+For an **RSP1A**: download the SDRplay API for Linux (it includes ARM64) from <https://www.sdrplay.com/api/>, then run:
+
+```bash
+./install.sh --sdrplay ~/Downloads/SDRplay_RSP_API-Linux-*.run
+```
+
+Then open `http://<pi-address>:8073/` on any device and choose your radio in **Settings → Receiver hardware**.
+
+Try it without a radio: `python3 -m signalsearch --demo`
+
+The service runs as `signal-search` (`sudo systemctl status signal-search`). Settings are kept in `~/.config/signal-search/config.json`, readable only by your user.
+
+## Setting up the Frequency Finder
+
+Open **Settings → Data sources**:
+
+- **RepeaterBook:** paste your API token and a contact email. RepeaterBook requires that email in the User-Agent of every request.
+- **RadioReference:** enter your Premium username and password, plus an **application key**. Request the key at <https://www.radioreference.com/account/api>. The SOAP API needs the key as well as the subscription.
+
+Keys are stored only on the receiver and are never sent back to browsers.
+
+Signal Search follows RepeaterBook's API rules:
+- it only uses token authentication;
+- it never follows redirects and backs off on HTTP 429;
+- it shows "Data courtesy of RepeaterBook.com";
+- it keeps results **in memory only**, with no offline mirror.
+
+Channels you deliberately save with ★ go into your own Memories.
+
+Location comes from what you type, a grid square, a tap on the map, or a USB GPS through gpsd (**Settings → Location & GPS**). Browsers only share their own location over HTTPS, so on a plain-http LAN page use one of the other methods.
+
+## Using it
+
+| Action | Desktop | Phone |
+|---|---|---|
+| Tune | click the spectrum, mouse wheel, ← → keys | tap the spectrum |
+| Tune a digit | scroll over it, click its top or bottom half | swipe it up or down |
+| Type a frequency | double-click the display, or just type `146.52` / `7074k` | long-press the display |
+| Zoom / pan | Ctrl+wheel or `+`/`−`, drag | pinch, drag |
+| Filter width | drag the passband edges | presets in Controls |
+| Re-centre the radio | double-click the spectrum | – |
+
+Clicking near a detected signal snaps to its centre.
+
+## Ports and security
+
+- `8073/tcp` web interface. `4532/tcp` rigctl.
+- There is **no login** by design (LAN use). **Do not forward these ports to the internet.** For remote access, use a VPN such as Tailscale or WireGuard.
+- Digital decoding plays **unencrypted voice only**. Encrypted calls are marked ENC and stay silent.
+
+## How it works
+
+```
+SDR ─▶ reader thread ─▶ DSP thread: DC removal ▸ noise blanker ▸ overlap-save FFT
+                                     ├─▶ spectrum / waterfall / signal detection ─▶ browsers (binary WS)
+                                     └─▶ per-receiver bin extraction ▸ filter ▸ demod ▸ AGC/NR ─▶ audio (binary WS)
+                                                                         └─▶ DSD-FME / freedv_rx (subprocess)
+aiohttp server: REST API, WebSocket, Frequency Finder (RepeaterBook, RadioReference SOAP, FCC Area API), EiBi, gpsd, rigctl
+```
+
+Python 3 + NumPy/SciPy on the server; plain JavaScript (no build step) in the browser; Leaflet for maps. Everything the interface needs, fonts included, is served from the Pi, so it works with no internet. Maps and the online data sources do need internet.
+
+Run the DSP self-tests with `python3 tests/test_dsp.py`.
+
+## Roadmap
+
+- Speech-to-text and translation of receiver audio (the audio tap is ready; the engine is undecided for the Pi 5)
+- P25 / DMR trunk following, P25 Phase 2
+- Spectrum-wide scan with automatic mode recognition
+- DX cluster spots on the spectrum (from the KB3LZV Situation Board)
+
+## Credits and licence
+
+Signal Search is © KB3LZV and released under the **GNU GPL v3** (see `LICENSE`).
+
+It builds on the following projects, used under their own licences:
+- [SoapySDR](https://github.com/pothosware/SoapySDR)
+- [DSD-FME](https://github.com/lwvmobile/dsd-fme)
+- [codec2 / FreeDV](https://github.com/drowe67/codec2)
+- [Leaflet](https://leafletjs.com)
+- Exo 2, Inter, JetBrains Mono and DSEG fonts (SIL OFL)
+- [EiBi](http://www.eibispace.de) schedules
+- [RepeaterBook](https://www.repeaterbook.com) and [RadioReference](https://www.radioreference.com) data
+- © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors
+
+Signal Warden name and badge © KB3LZV.
+
+Project page: <https://kb3lzv.us>
