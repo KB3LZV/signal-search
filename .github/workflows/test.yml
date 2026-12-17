@@ -17,6 +17,7 @@ jobs:
       - run: python tests/test_dsp.py
       - run: python tests/smoke_server.py
       - run: python tests/test_datamodes.py
+      - run: python tests/test_airsea.py
 
   installer:
     # The full Linux installer (with the DSD-FME + FreeDV builds) and real decoder tests
@@ -61,6 +62,10 @@ jobs:
         env:
           REQUIRE_DATAMODE_TOOLS: "1"
         run: python3 tests/test_datamodes.py
+      - name: Aircraft and ship tests (AIS, ACARS, ADS-B through readsb, VDL2, HFDL, radio take-over)
+        env:
+          REQUIRE_AIRSEA_TOOLS: "1"
+        run: python3 tests/test_airsea.py
 
   linux-armhf-32bit:
     # 32-bit ARM Debian 13, like older Raspberry Pi OS (armhf) installs, run under QEMU
@@ -106,6 +111,7 @@ jobs:
           python tests\test_dsp.py || exit /b 1
           python tests\smoke_server.py || exit /b 1
           python tests\test_datamodes.py || exit /b 1
+          python tests\test_airsea.py || exit /b 1
       - name: The desktop launcher starts the server
         shell: powershell
         run: |

@@ -131,6 +131,19 @@ async def run(port):
                 dd = await r.json()
                 check("data-mode history API", r.status == 200 and "stations" in dd and "wsjt" in dd)
             await ws.send_str(json.dumps({"t": "vfo.set", "id": vid, "freq": 146.94e6, "mode": "NFM"}))
+            # radio take-over (monitors): AIS on the demo radio, then give it back
+            async with s.post(base + "/api/monitor", json={"kind": "AIS", "cid": got["init"].get("cid")}) as r:
+                st = await r.json() if r.status == 200 else {"error": await r.text()}
+            async with s.get(base + "/api/state") as r:
+                c1 = (await r.json())["center"]
+            async with s.delete(base + "/api/monitor") as r:
+                st2 = await r.json()
+            async with s.get(base + "/api/state") as r:
+                c2 = (await r.json())["center"]
+            check("AIS monitor takes the radio and gives it back", st.get("active") == "AIS" and abs(c1 - 162.25e6) < 1e3
+                  and st2.get("active") is None and abs(c2 - 162.25e6) > 1e5, f"{st} {c1} {c2}")
+            async with s.post(base + "/api/monitor", json={"kind": "ADSB"}) as r:
+                check("ADS-B refused on a radio that can't reach 1090 MHz", r.status == 400, await r.text())
             # digital decoder (only if DSD-FME is installed)
             if dev["decoders"].get("dsd"):
                 await ws.send_str(json.dumps({"t": "vfo.set", "id": vid, "freq": 146.94e6, "mode": "DMR"}))

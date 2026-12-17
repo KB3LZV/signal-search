@@ -15,7 +15,7 @@ import aiohttp
 import numpy as np
 from aiohttp import web
 
-from . import __version__, decoders
+from . import __version__, decoders, monitors
 from .dsp.spectrum import view_frame
 from .dsp.vfo import MODES
 from .datamodes.aprs import AprsIs
@@ -151,8 +151,12 @@ class Server:
             self.broadcast(dict(t="decoder", **payload))
         elif kind == "event":
             self.broadcast(dict(t="event", **payload))
-        elif kind in ("aprs", "wsjt", "text"):
+        elif kind in ("aprs", "wsjt", "text", "aircraft", "ship"):
             self.broadcast(dict(t=kind, **payload))
+        elif kind == "airmsg":
+            self.broadcast(dict(t="airmsg", msg=payload))
+        elif kind == "monitor":
+            self.broadcast(dict(t="monitor", monitor=payload))
 
     def vfo_list(self):
         return [v.to_dict() for v in self.engine.vfos.values()]
@@ -182,7 +186,8 @@ class Server:
                     center=s.center if s else 0, rate=s.rate if s else 0, vfos=self.vfo_list(),
                     modes=list(MODES), config=self.cfg.public(), location=loc,
                     grid=to_grid(loc["lat"], loc["lon"]) if loc.get("lat") is not None else "",
-                    decoders=decoders.status(self.cfg.data), finder=self.finder.status(),
+                    decoders=dict(decoders.status(self.cfg.data), **monitors.tools(self.cfg.data)),
+                    finder=self.finder.status(), monitor=self.engine.monitors.state(),
                     cid=client.cid if client else None)
 
     # ------------------------------------------------------------ VFO ops
@@ -514,7 +519,31 @@ class Server:
                          radius_km=self.cfg.data.get("aprs", {}).get("radius_km", 150),
                          need_location=loc.get("lat") is None),
             wsjt=e.wsjt_log[-400:], text={str(k): v for k, v in e.text_log.items()},
-            tools=decoders.status(self.cfg.data)), dumps=lambda o: json.dumps(o, default=float))
+            aircraft=e.aircraft, air_pos=list(e.air_pos.values()), air_msgs=e.air_msgs[-300:],
+            ships=list(e.ships.values()), monitor=e.monitors.state(),
+            tools=dict(decoders.status(self.cfg.data), **monitors.tools(self.cfg.data))),
+            dumps=lambda o: json.dumps(o, default=float))
+
+    async def api_monitor(self, request):
+        """GET: what is running. POST {kind, band?, region?, cid?}: take over the radio. DELETE: give it back."""
+        mm = self.engine.monitors
+        try:
+            if request.method == "POST":
+                j = await request.json()
+                st = await self.loop.run_in_executor(None, lambda: mm.start(str(j.get("kind", "")), owner=j.get("cid"),
+                                                                            band=j.get("band"), region=j.get("region")))
+                for c in self.clients:
+                    if c.cid == j.get("cid") and mm.active and mm.active.get("vfo"):
+                        c.listen.add(mm.active["vfo"])
+                self.broadcast_vfos()
+                return web.json_response(st)
+            if request.method == "DELETE":
+                st = await self.loop.run_in_executor(None, mm.stop)
+                self.broadcast_vfos()
+                return web.json_response(st)
+        except (RuntimeError, ValueError) as e:
+            raise web.HTTPBadRequest(text=str(e))
+        return web.json_response(mm.state())
 
     def _apply_gpsd(self):
         g = self.cfg["gpsd"]
@@ -620,6 +649,7 @@ class Server:
 
     async def on_cleanup(self, app):
         self.aprs_is.stop()
+        self.engine.monitors.stop(restore=False)
         self.engine.stop()
         for v in list(self.engine.vfos.values()):
             self.engine.delete_vfo(v.id)
@@ -644,6 +674,7 @@ class Server:
         r.add_get("/recordings/{name:.+}", self.recording_file)
         r.add_route("*", "/api/eibi", self.api_eibi)
         r.add_get("/api/data", self.api_data)
+        r.add_route("*", "/api/monitor", self.api_monitor)
         r.add_static("/static/", WEB)
         r.add_get("/sw.js", lambda req: web.FileResponse(os.path.join(WEB, "sw.js"),
                                                           headers={"Service-Worker-Allowed": "/"}))

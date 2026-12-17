@@ -111,6 +111,13 @@ class Engine:
         self.aprs = Stations()
         self.wsjt_log = []          # recent FT8/JT65/... decodes, newest last
         self.text_log = {}          # vfo id -> recent decoded PSK31/RTTY text
+        self.raw_sinks = []         # decoders fed the radio's raw IQ (ADS-B, VDL2, HFDL)
+        self.aircraft = []          # latest ADS-B table
+        self.air_pos = {}           # positions reported over ACARS/VDL2/HFDL, by address or flight
+        self.air_msgs = []          # ACARS / VDL2 / HFDL messages, newest last
+        self.ships = {}             # AIS, by MMSI
+        from .monitors import MonitorManager
+        self.monitors = MonitorManager(self)
 
     # ---------------------------------------------------------------- source
     def start(self, spec: dict | None = None):
@@ -182,8 +189,8 @@ class Engine:
     def ensure_in_span(self, freq: float, margin: float = 0.06):
         """Retune the SDR if a frequency falls outside the captured span."""
         s = self.source
-        if not s:
-            return
+        if not s or self.monitors.active:
+            return                  # a monitor owns the radio's tuning until it is stopped
         half = s.rate / 2 * (1 - margin)
         if abs(freq - s.center) > half:
             # keep the VFO off the DC spike: put it at +1/4 span
@@ -274,6 +281,11 @@ class Engine:
             self.iq_rec.write(s.tobytes())
             if self.iq_rec.bytes > 4e9:
                 self.stop_iq_recording()
+        for sink in list(self.raw_sinks):
+            try:
+                sink.feed(x)
+            except Exception:
+                log.exception("raw sink")
         with self.lock:
             chan = self.chan
             X, b0 = chan.process(x)
@@ -393,6 +405,57 @@ class Engine:
         log = (self.text_log.get(v.id, "") + text)[-4000:]
         self.text_log[v.id] = log
         self.emit("text", dict(vfo=v.id, text=text, info=info))
+
+    # ---------------------------------------------------------------- aircraft and ships
+    def on_aircraft(self, table):
+        self.aircraft = table
+        self.emit("aircraft", dict(aircraft=table, info=self.monitors.state().get("info", {})))
+
+    def on_airmsg(self, m):
+        m.setdefault("t", time.time())
+        self.air_msgs = (self.air_msgs + [m])[-600:]
+        if m.get("lat") is not None:
+            key = m.get("hex") or m.get("flight") or m.get("reg")
+            if key:
+                p = self.air_pos.get(key, dict(trail=[]))
+                p.update({k: m.get(k) for k in ("hex", "flight", "reg", "lat", "lon", "alt", "src", "t")})
+                p["trail"] = (p["trail"] + [[m["lat"], m["lon"], m.get("alt") or 0, round(m["t"])]])[-60:]
+                self.air_pos[key] = p
+                if len(self.air_pos) > 2000:
+                    for k in sorted(self.air_pos, key=lambda k: self.air_pos[k]["t"])[:500]:
+                        del self.air_pos[k]
+        self.emit("airmsg", m)
+
+    def on_datamsg(self, v, kind, m):
+        if kind == "acars":
+            m["src"] = "acars"
+            self.on_airmsg(m)
+        elif kind == "ais":
+            self.on_ais(m)
+
+    def on_ais(self, m):
+        now = time.time()
+        mmsi = m.get("mmsi")
+        if not mmsi:
+            return
+        s = self.ships.get(mmsi) or dict(mmsi=mmsi, first=now, count=0, track=[])
+        s["count"] += 1
+        s["last"] = now
+        for k, val in m.items():
+            if k in ("type", "nmea", "mmsi") or val in (None, ""):
+                continue
+            s[k] = val
+        s["last_type"] = m.get("type")
+        if m.get("lat") is not None:
+            tr = s["track"]
+            if not tr or abs(tr[-1][0] - m["lat"]) + abs(tr[-1][1] - m["lon"]) > 2e-5:
+                tr.append([m["lat"], m["lon"], round(now)])
+                s["track"] = tr[-80:]
+        self.ships[mmsi] = s
+        if len(self.ships) > 3000:
+            for k in sorted(self.ships, key=lambda k: self.ships[k]["last"])[:500]:
+                del self.ships[k]
+        self.emit("ship", dict(ship=s, nmea=m.get("nmea")))
 
     # ---------------------------------------------------------------- recording
     def _stamp(self):

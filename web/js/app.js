@@ -1,5 +1,6 @@
 // Signal Search main controller
 import { AudioOut } from './audio.js';
+import { renderBanner, stopMonitor } from './airsea.js';
 import { DATA_MODES, DataPanel, WSJT } from './datamodes.js';
 import { FinderPanel } from './finder.js';
 import { Knob } from './knob.js';
@@ -99,6 +100,7 @@ class App {
     const mine = this.vfos.filter(v => v.owner === this.cid);
     if (!this.activeId || !this.vfos.find(v => v.id === this.activeId)) this.activeId = (mine[0] || this.vfos[0] || {}).id;
     mine.forEach(v => this.listening.add(v.id));
+    this.data.monitor = m.monitor || { active: null }; renderBanner(this.data);
     this.renderAll();
     $('#splashNote').textContent = `Connected · ${m.source.label || ''}`;
   }
@@ -173,6 +175,10 @@ class App {
     log.textContent = (log.textContent + '\n' + t).split('\n').slice(-60).join('\n');
     log.scrollTop = log.scrollHeight;
   }
+  on_aircraft(m) { this.data.onAircraft(m); }
+  on_airmsg(m) { this.data.onAirMsg(m.msg); }
+  on_ship(m) { this.data.onShip(m); }
+  on_monitor(m) { this.data.onMonitor(m.monitor); }
   on_sweep(m) {
     if (m.state === 'done') { this.sweep = m.result; this.sweepProgress = null; toast(`Sweep done · ${m.result.signals.length} signals`); }
     else if (m.state === 'progress') this.sweepProgress = m;
@@ -363,6 +369,8 @@ class App {
     // panels
     for (const b of $$('[data-panel]')) b.onclick = () => this.openPanel(b.dataset.panel);
     $('#drawerClose').onclick = () => this.closeDrawer();
+    $('#monStop').onclick = () => stopMonitor(this.data);
+    $('#monOpen').onclick = () => { this.data.tab = this.data.monitor?.active === 'AIS' ? 'sea' : 'air'; this.openPanel('data'); };
     for (const b of $$('.mobilebar [data-m]')) b.onclick = () => {
       if (b.dataset.m === 'controls') { $('#side').classList.toggle('open'); this.closeDrawer(); }
       else this.openPanel('more');
@@ -422,7 +430,7 @@ class App {
 
   openPanel(name) {
     const titles = { search: 'Band search', finder: 'Frequency Finder', signals: 'Signals', bookmarks: 'Memories', scanner: 'Scanner', shortwave: 'Shortwave schedule',
-      recordings: 'Recordings', settings: 'Settings', more: 'More', data: 'Data modes' };
+      recordings: 'Recordings', settings: 'Settings', more: 'More', data: 'Data · Air · Sea' };
     if (this.panel === name && $('#drawer').classList.contains('open')) return this.closeDrawer();
     this.panel = name;
     $('#side').classList.remove('open');
@@ -443,7 +451,7 @@ class App {
     else if (name === 'data') this.data.render(body);
     else if (name === 'more') {
       body.innerHTML = '';
-      body.append(h('div', { class: 'list' }, ...[['search', 'Band search (sweep and search scan)'], ['data', 'Data modes (APRS, FT8, PSK31…)'], ['bookmarks', 'Memories'], ['shortwave', 'Shortwave schedule'], ['recordings', 'Recordings'], ['settings', 'Settings']]
+      body.append(h('div', { class: 'list' }, ...[['search', 'Band search (sweep and search scan)'], ['data', 'Data, aircraft and ships (APRS, ADS-B, AIS, FT8…)'], ['bookmarks', 'Memories'], ['shortwave', 'Shortwave schedule'], ['recordings', 'Recordings'], ['settings', 'Settings']]
         .map(([k, t]) => h('div', { class: 'item', onclick: () => this.openPanel(k) }, h('span', { class: 'nm' }, t), h('span'), h('span', {}, '›')))));
     }
   }

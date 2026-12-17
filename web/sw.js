@@ -1,8 +1,8 @@
 // Minimal service worker: caches the app shell so the UI loads instantly (and offline on the LAN).
-const CACHE = 'signal-search-v2';
+const CACHE = 'signal-search-v3';
 const SHELL = ['/', '/static/css/app.css', '/static/js/app.js', '/static/js/util.js', '/static/js/audio.js',
   '/static/js/spectrum.js', '/static/js/smeter.js', '/static/js/finder.js', '/static/js/panels.js',
-  '/static/js/knob.js', '/static/js/datamodes.js',
+  '/static/js/knob.js', '/static/js/datamodes.js', '/static/js/airsea.js',
   '/static/img/badge-180.png', '/static/img/badge-480.png', '/static/vendor/leaflet/leaflet.js',
   '/static/vendor/leaflet/leaflet.css'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())));

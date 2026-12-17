@@ -1,4 +1,5 @@
 // Data modes panel: APRS map, FT8/FT4/JT65/JT9/WSPR/JS8 decodes, PSK31/RTTY text
+import { initAirSea, loadAirSea, onAircraft, onAirMsg, onMonitor, onShip, renderAir, renderSea } from './airsea.js';
 import { $, api, esc, fmtFreq, h, toast } from './util.js';
 
 // dial frequencies (USB) for the weak-signal modes, and calling areas for the text modes
@@ -39,6 +40,7 @@ export class DataPanel {
     this.aprsIs = {}; this.tools = {};
     this.filter = { cqOnly: false, mode: '' };
     this.loaded = false;
+    initAirSea(this);
   }
 
   async load() {
@@ -47,6 +49,7 @@ export class DataPanel {
       this.stations = new Map(d.stations.map(s => [s.call, s]));
       this.packets = d.packets; this.messages = d.messages; this.decodes = d.wsjt; this.text = d.text;
       this.aprsIs = d.aprs_is; this.tools = d.tools; this.loaded = true;
+      loadAirSea(this, d);
     } catch (e) { toast('Could not load data-mode history: ' + e.message, true); }
   }
 
@@ -65,6 +68,10 @@ export class DataPanel {
     this.text[m.vfo] = ((this.text[m.vfo] || '') + m.text).slice(-6000);
     if (this.visible('text')) { const pre = $('#txtOut'); if (pre && String(this.textVfo()) === String(m.vfo)) { pre.textContent = this.text[m.vfo]; pre.scrollTop = pre.scrollHeight; } }
   }
+  onAircraft(m) { onAircraft(this, m); }
+  onAirMsg(m) { onAirMsg(this, m); }
+  onShip(m) { onShip(this, m); }
+  onMonitor(m) { onMonitor(this, m); }
   visible(tab) { return this.app.panel === 'data' && this.tab === tab && this.body?.isConnected; }
 
   // ------------------------------------------------------------ rendering
@@ -73,12 +80,14 @@ export class DataPanel {
     if (!this.loaded) await this.load();
     body.innerHTML = '';
     const tabs = h('div', { class: 'seg data-tabs' },
-      ...[['aprs', 'APRS map'], ['wsjt', 'FT8 · WSPR · JS8'], ['text', 'PSK31 · RTTY']].map(([k, t]) =>
+      ...[['aprs', 'APRS'], ['air', 'Aircraft'], ['sea', 'Ships'], ['wsjt', 'FT8 · WSPR · JS8'], ['text', 'PSK31 · RTTY']].map(([k, t]) =>
         h('button', { class: this.tab === k ? 'on' : '', onclick: () => { this.tab = k; localStorage.setItem('ss.datatab', k); this.render(body); } }, t)));
     body.append(tabs);
     const box = h('div', { class: 'data-body' }); body.append(box);
     if (this.tab === 'aprs') this.renderAprs(box);
     else if (this.tab === 'wsjt') this.renderWsjt(box);
+    else if (this.tab === 'air') renderAir(this, box);
+    else if (this.tab === 'sea') renderSea(this, box);
     else this.renderText(box);
   }
 

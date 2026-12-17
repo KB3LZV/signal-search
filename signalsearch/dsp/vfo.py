@@ -39,7 +39,11 @@ MODES = {
     "JS8":   dict(lo=50, hi=3150, rate=12000, if_min=8000, agc="slow", digital="wsjt"),
     "PSK31": dict(lo=-150, hi=150, rate=12000, if_min=4000, agc="slow", digital="text"),
     "RTTY":  dict(lo=-200, hi=200, rate=12000, if_min=4000, agc="slow", digital="text"),
+    # aircraft and ships, decoded on one or more channels inside the span (AM / NFM to listen)
+    "ACARS": dict(lo=-4500, hi=4500, rate=12000, if_min=16000, agc="med", digital="acars"),
+    "AIS":   dict(lo=-12500, hi=12500, rate=12000, if_min=48000, agc="off", digital="ais"),
 }
+MULTI_KINDS = ("acars", "ais")
 DATA_KINDS = ("aprs", "wsjt", "text")
 TEXT_TONE = 1000.0      # PSK31 / RTTY are played back centred on this audio pitch
 CW_PITCH = 700.0
@@ -73,6 +77,8 @@ class VFO:
         self.freedv_mode = "700D"
         self.rtty_baud, self.rtty_shift, self.rtty_reverse = 45.45, 170.0, False
         self._feed_rms = 0.0
+        self.channels = []          # ACARS / AIS: every channel decoded by this receiver (Hz)
+        self.subs = []
         self.recording = None
         self.decoder = None
         self.level_db = -150.0
@@ -95,7 +101,8 @@ class VFO:
                     autonotch=self.autonotch, notch_hz=self.notch_hz, deemph=self.deemph,
                     ctcss_filter=self.ctcss_filter, volume=self.volume, muted=self.muted,
                     freedv_mode=self.freedv_mode, rtty_baud=self.rtty_baud, rtty_shift=self.rtty_shift,
-                    rtty_reverse=self.rtty_reverse, recording=bool(self.recording),
+                    rtty_reverse=self.rtty_reverse, channels=self.channels,
+                    subs=[f for f, _, _ in self.subs], recording=bool(self.recording),
                     audio_rate=self.audio_rate)
 
     def update(self, **kw):
@@ -121,6 +128,9 @@ class VFO:
             if self.mode == "RTTY" and ("rtty_shift" in kw or "mode" in kw) and "lo" not in kw:
                 half = self.rtty_shift / 2 + max(30.0, self.rtty_baud)
                 self.lo, self.hi = -half, half
+                rebuild = True
+            if "channels" in kw and kw["channels"] is not None:
+                self.channels = [float(f) for f in kw["channels"]][:16]
                 rebuild = True
             if "freedv_mode" in kw:
                 self.freedv_mode = str(kw["freedv_mode"])
@@ -160,7 +170,7 @@ class VFO:
         fsd = self.tap.fs_out
         self.fsd = fsd
         self.audio_rate = d["rate"]
-        narrow = self.mode in ("AM", "SAM", "USB", "LSB", "CW", "FREEDV") or d.get("digital") in ("wsjt", "text") or (
+        narrow = self.mode in ("AM", "SAM", "USB", "LSB", "CW", "FREEDV") or d.get("digital") in ("wsjt", "text", "acars") or (
             self.mode == "NFM" and span < 0.4 * fsd)
         self.iff = FIR(bandpass_taps(self.lo, self.hi, fsd)) if narrow else None
         self.dc = DCBlock(0.9995)
@@ -170,6 +180,7 @@ class VFO:
         self.rs_out_rate = out_rate
         self.rs_listen = Rational.for_rates(out_rate, self.audio_rate) if d.get("digital") == "aprs" else None
         self.tone_ph = 0.0
+        self._build_subs(chan, center, d.get("digital"))
         self.deem = OnePole(75e-6, fsd) if self.mode == "WFM" else None
         self.hpf = SOS(sps.butter(4, 280, "high", fs=self.audio_rate, output="sos")) \
             if self.mode == "NFM" else None
@@ -183,6 +194,25 @@ class VFO:
         self.dirty = False
         self.engine.on_vfo_rebuilt(self)
 
+    def _build_subs(self, chan, center, dig):
+        self.subs = []
+        if dig not in MULTI_KINDS:
+            return
+        from ..datamodes.acars import ACARSChannel
+        from ..datamodes.ais import AISChannel
+        for f in (self.channels or [self.freq]):
+            off = f - center
+            half = 12500.0 if dig == "ais" else 5000.0
+            if abs(off) + half > chan.fs / 2 * 0.97:
+                continue
+            D = pick_decimation(chan, 50000.0 if dig == "ais" else 20000.0)
+            tap = ChannelTap(chan, off, D, half_bw=half)
+            if dig == "ais":
+                dec = AISChannel(tap.fs_out, "A" if abs(f - 161.975e6) < 1e3 else "B" if abs(f - 162.025e6) < 1e3 else "?")
+            else:
+                dec = ACARSChannel(tap.fs_out, f)
+            self.subs.append((f, tap, dec))
+
     def process(self, X, b0, chan, center):
         with self.lock:
             if self.dirty or getattr(self, "tap", None) is None or self.tap.chan is not chan:
@@ -190,6 +220,11 @@ class VFO:
             if self.out_of_band:
                 self.level_db = -150.0
                 return None
+            if self.subs:
+                kind = MODES[self.mode].get("digital")
+                for f, tap, dec in self.subs:
+                    for m in dec.process(tap.process(X, b0)):
+                        self.engine.on_datamsg(self, kind, m)
             iq = self.tap.process(X, b0)
             if self.iff is not None:
                 iq = self.iff.process(iq)
@@ -221,7 +256,7 @@ class VFO:
             sh = (iq * np.exp(1j * (self.tone_ph + w * n))).real.astype(np.float32)
             self.tone_ph = float((self.tone_ph + w * len(iq)) % (2 * np.pi))
             return self.rs.process(sh)
-        if m in ("NFM", "WFM") or dig in ("dsd", "aprs"):
+        if m in ("NFM", "WFM") or dig in ("dsd", "aprs", "ais"):
             prev = np.concatenate([[self.last], iq[:-1]])
             self.last = iq[-1] if len(iq) else self.last
             dph = np.angle(iq * np.conj(prev)).astype(np.float32)
@@ -234,7 +269,7 @@ class VFO:
             if dig == "dsd":
                 return self.rs.process(hz / max(self.hi, 3000.0))
             return self.rs.process(hz / 5000.0)
-        if m == "AM":
+        if m == "AM" or dig == "acars":
             return self.rs.process(self.dc.process(np.abs(iq).astype(np.float32)))
         if m == "SAM":
             # simple synchronous AM: carrier phase from a smoothed PLL on the block
@@ -267,6 +302,8 @@ class VFO:
             return self.gate_audio(self.agc.process(a))
         if dig == "text":
             return self.gate_audio(self.agc.process(a))
+        if dig in MULTI_KINDS:
+            dig = None
         if dig:
             # feed the external decoder; decoded audio is mixed in by the decoder callback
             if self.decoder is not None and self.sq_open:

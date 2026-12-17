@@ -4,7 +4,8 @@
 #   ./install.sh                         everything: app, SoapySDR + RTL-SDR/Airspy/HackRF/SoapyRemote modules,
 #                                        the DSD-FME + FreeDV digital voice decoders (~10 min to build on a Pi 5),
 #                                        and the data-mode tools: Dire Wolf (APRS), WSJT-X (FT8/FT4/JT65/JT9/WSPR),
-#                                        JS8Call (JS8). PSK31 and RTTY are built in.
+#                                        JS8Call (JS8), and the aircraft decoders readsb (ADS-B), dumpvdl2 (VDL2)
+#                                        and dumphfdl (HFDL). PSK31, RTTY, ACARS and AIS are built in.
 #   ./install.sh --sdrplay download      also download + install the SDRplay API 3.15.2 (RSP1A/RSPdx/RSPduo…)
 #                                        and SoapySDRPlay3; you accept SDRplay's licence when it runs
 #   ./install.sh --sdrplay ~/Downloads/SDRplay_RSP_API-Linux-3.15.2.run   (same, with a file you downloaded)
@@ -90,6 +91,11 @@ if [ "$DECODERS" = 1 ]; then
   say "Digital voice decoders (DSD-FME + FreeDV)"
   if ! bash "$APP_DIR/scripts/install-decoders.sh"; then
     DECODER_NOTE="  ⚠ The digital voice decoders did not build. Analog modes work; retry with: scripts/install-decoders.sh --force"
+  fi
+  say "Aircraft decoders (readsb for ADS-B, dumpvdl2, dumphfdl)"
+  if ! bash "$APP_DIR/scripts/install-airband.sh"; then
+    DECODER_NOTE="${DECODER_NOTE:+$DECODER_NOTE
+}  ⚠ The aircraft decoders did not build. ACARS and AIS still work; retry with: scripts/install-airband.sh --force"
   fi
   say "Data-mode tools (Dire Wolf for APRS, WSJT-X for FT8/FT4/JT65/JT9/WSPR, JS8Call for JS8)"
   # --no-install-recommends keeps the WSJT-X / JS8Call desktop extras off a headless Pi
