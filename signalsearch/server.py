@@ -151,10 +151,12 @@ class Server:
             self.broadcast(dict(t="decoder", **payload))
         elif kind == "event":
             self.broadcast(dict(t="event", **payload))
-        elif kind in ("aprs", "wsjt", "text", "aircraft", "ship"):
+        elif kind in ("aprs", "wsjt", "text", "aircraft", "ship", "iridium"):
             self.broadcast(dict(t=kind, **payload))
         elif kind == "airmsg":
             self.broadcast(dict(t="airmsg", msg=payload))
+        elif kind == "satmsg":
+            self.broadcast(dict(t="satmsg", msg=payload))
         elif kind == "monitor":
             self.broadcast(dict(t="monitor", monitor=payload))
 
@@ -521,6 +523,7 @@ class Server:
             wsjt=e.wsjt_log[-400:], text={str(k): v for k, v in e.text_log.items()},
             aircraft=e.aircraft, air_pos=list(e.air_pos.values()), air_msgs=e.air_msgs[-300:],
             ships=list(e.ships.values()), monitor=e.monitors.state(),
+            sat_msgs=e.sat_msgs[-300:], iridium=e.iridium,
             tools=dict(decoders.status(self.cfg.data), **monitors.tools(self.cfg.data))),
             dumps=lambda o: json.dumps(o, default=float))
 
@@ -531,7 +534,8 @@ class Server:
             if request.method == "POST":
                 j = await request.json()
                 st = await self.loop.run_in_executor(None, lambda: mm.start(str(j.get("kind", "")), owner=j.get("cid"),
-                                                                            band=j.get("band"), region=j.get("region")))
+                                                                            band=j.get("band"), region=j.get("region"),
+                                                                            variant=j.get("variant"), freq=j.get("freq")))
                 for c in self.clients:
                     if c.cid == j.get("cid") and mm.active and mm.active.get("vfo"):
                         c.listen.add(mm.active["vfo"])

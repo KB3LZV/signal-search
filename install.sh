@@ -5,18 +5,21 @@
 #                                        the DSD-FME + FreeDV digital voice decoders (~10 min to build on a Pi 5),
 #                                        and the data-mode tools: Dire Wolf (APRS), WSJT-X (FT8/FT4/JT65/JT9/WSPR),
 #                                        JS8Call (JS8), and the aircraft decoders readsb (ADS-B), dumpvdl2 (VDL2)
-#                                        and dumphfdl (HFDL). PSK31, RTTY, ACARS and AIS are built in.
+#                                        and dumphfdl (HFDL), and the SATCOM decoders SatDump (Inmarsat STD-C/Aero)
+#                                        and gr-iridium + iridium-toolkit (Iridium). PSK31, RTTY, ACARS and AIS
+#                                        are built in. Allow about an hour on a Pi 5 the first time.
 #   ./install.sh --sdrplay download      also download + install the SDRplay API 3.15.2 (RSP1A/RSPdx/RSPduo…)
 #                                        and SoapySDRPlay3; you accept SDRplay's licence when it runs
 #   ./install.sh --sdrplay ~/Downloads/SDRplay_RSP_API-Linux-3.15.2.run   (same, with a file you downloaded)
 #   ./install.sh --rtl-v4                build the RTL-SDR Blog driver (needed for RTL-SDR Blog V4 dongles)
 #   ./install.sh --no-decoders           skip the digital voice decoders and data-mode tools
+#   ./install.sh --no-satcom             skip the SATCOM decoders (the longest build)
 #   ./install.sh --no-service            don't install the systemd service
 set -euo pipefail
 
 APP_DIR="$(cd "$(dirname "$0")" && pwd)"
 USER="${USER:-$(id -un)}"
-SDRPLAY_RUN=""; RTL_V4=0; DECODERS=1; SERVICE=1
+SDRPLAY_RUN=""; RTL_V4=0; DECODERS=1; SERVICE=1; SATCOM=1
 while [ $# -gt 0 ]; do
   case "$1" in
     --sdrplay) SDRPLAY_RUN="$2"; shift 2 ;;
@@ -24,7 +27,8 @@ while [ $# -gt 0 ]; do
     --decoders) DECODERS=1; shift ;;          # default now; kept for old instructions
     --no-decoders) DECODERS=0; shift ;;
     --no-service) SERVICE=0; shift ;;
-    -h|--help) sed -n '2,12p' "$0"; exit 0 ;;
+    --no-satcom) SATCOM=0; shift ;;
+    -h|--help) sed -n '2,17p' "$0"; exit 0 ;;
     *) echo "unknown option $1"; exit 1 ;;
   esac
 done
@@ -96,6 +100,13 @@ if [ "$DECODERS" = 1 ]; then
   if ! bash "$APP_DIR/scripts/install-airband.sh"; then
     DECODER_NOTE="${DECODER_NOTE:+$DECODER_NOTE
 }  ⚠ The aircraft decoders did not build. ACARS and AIS still work; retry with: scripts/install-airband.sh --force"
+  fi
+  if [ "$SATCOM" = 1 ]; then
+    say "SATCOM decoders (SatDump for Inmarsat, gr-iridium for Iridium)"
+    if ! bash "$APP_DIR/scripts/install-satcom.sh"; then
+      DECODER_NOTE="${DECODER_NOTE:+$DECODER_NOTE
+}  ⚠ The SATCOM decoders did not build. Everything else works; retry with: scripts/install-satcom.sh --force"
+    fi
   fi
   say "Data-mode tools (Dire Wolf for APRS, WSJT-X for FT8/FT4/JT65/JT9/WSPR, JS8Call for JS8)"
   # --no-install-recommends keeps the WSJT-X / JS8Call desktop extras off a headless Pi

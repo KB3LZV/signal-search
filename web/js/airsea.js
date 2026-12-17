@@ -14,7 +14,7 @@ const PLANE = '<path d="M12 2c.8 0 1.3.9 1.3 2v5.2l7.7 4.6v2l-7.7-2.4v4.4l2.2 1.
 const SHIP = '<path d="M12 2l4 7v11l-4 2-4-2V9z"/>';
 const SHIP_COL = t => t == null ? '#9fb3c0' : t >= 80 && t < 90 ? '#ef5b45' : t >= 70 && t < 80 ? '#5fd38d' : t >= 60 && t < 70 ? '#6fb7d9'
   : t === 30 ? '#f8ad2b' : t === 36 || t === 37 ? '#c7a5ff' : (t >= 50 && t < 60) || t === 31 || t === 32 || t === 52 ? '#fef5d9' : '#9fb3c0';
-const ACTIVE_HINT = { ADSB: 'ADS-B on 1090 MHz', ACARS: 'ACARS', VDL2: 'VDL2 on 136.x MHz', HFDL: 'HFDL on HF', AIS: 'AIS on 161.975 / 162.025 MHz' };
+const ACTIVE_HINT = { STDC: 'Inmarsat STD-C (L-band)', AERO: 'Inmarsat Aero (L-band)', IRIDIUM: 'Iridium (1626 MHz)', ADSB: 'ADS-B on 1090 MHz', ACARS: 'ACARS', VDL2: 'VDL2 on 136.x MHz', HFDL: 'HFDL on HF', AIS: 'AIS on 161.975 / 162.025 MHz' };
 
 export function initAirSea(p) {
   p.aircraft = []; p.airPos = []; p.airMsgs = []; p.ships = new Map(); p.monitor = { active: null };
@@ -87,6 +87,11 @@ function renderMonitorLine(p) {
   if (i.aircraft != null) bits.push(`${i.aircraft} aircraft, ${i.with_pos} with position`);
   if (i.frames != null) bits.push(`${i.frames} frames`);
   if (m.active === 'AIS') bits.push(`${p.ships.size} ships`);
+  if (i.ira != null) bits.push(`${i.ira} ring alerts, ${i.pager} pager, ${i.acars} ACARS`);
+  if (i.snr != null) bits.push(`signal ${i.snr} dB SNR`);
+  if (i.lock) bits.push(`frames ${i.lock === 'SYNCED' ? 'locked' : 'searching'}`);
+  if (i.messages != null) bits.push(`${i.messages} messages`);
+  if (i.bursts != null) bits.push(`${i.bursts} bursts`);
   if (m.errors?.length && !m.running) bits.push(`stopped: ${m.errors.slice(-1)[0]}`);
   el.textContent = bits.join(' · ');
 }
@@ -240,4 +245,70 @@ function renderShipList(p) {
         h('span', {}, mi(kmFrom(loc, s.lat, s.lon))))));
   }
   if (!list.length) box.append(h('p', {}, p.monitor?.active === 'AIS' ? 'Listening… ships report every few seconds to a few minutes.' : 'Start AIS to see ships.'));
+}
+
+// ---------------------------------------------------------------- SATCOM tab
+export function loadSat(p, d) { p.satMsgs = d.sat_msgs || []; p.iridium = d.iridium || {}; }
+export function onSatMsg(p, m) {
+  (p.satMsgs ||= []).push(m); if (p.satMsgs.length > 500) p.satMsgs.splice(0, 100);
+  if (p.visible('sat')) { renderSatMsgs(p); renderMonitorLine(p); }
+}
+export function onIridium(p, m) {
+  (p.iridium ||= {})[m.key] = m.item;
+  if (p.visible('sat')) { drawIridium(p, m.key, m.item); renderMonitorLine(p); }
+}
+export function renderSat(p, box) {
+  const m = p.monitor || {};
+  const inm = m.active === 'STDC' || m.active === 'AERO';
+  p.aeroRate ||= localStorage.getItem('ss.aerorate') || '600';
+  add(box,
+    h('p', { class: 'note' }, 'SATCOM needs an L-band patch antenna and a low-noise amplifier (LNA) for 1.5–1.6 GHz; most LNAs take bias-tee power from the radio. These take over the radio until you press Stop.'),
+    monitorButtons(p, [['STDC', 'Inmarsat STD-C'], ['AERO', 'Inmarsat Aero', () => ({ variant: p.aeroRate })], ['IRIDIUM', 'Iridium']]),
+    h('div', { class: 'row tight' }, h('label', {}, 'Aero channel rate'),
+      h('select', { onchange: e => { p.aeroRate = e.target.value; localStorage.setItem('ss.aerorate', p.aeroRate); } },
+        ...[['600', '600 bps (P-channel, most common)'], ['1200', '1200 bps'], ['10500', '10.5 kbps']].map(([v, t]) => h('option', { value: v, selected: p.aeroRate === v ? '' : null }, t)))),
+    m.active && !p.tools?.[m.active === 'IRIDIUM' ? 'iridium' : 'satdump'] ? h('p', { class: 'note err' },
+      `${m.active === 'IRIDIUM' ? 'gr-iridium / iridium-toolkit' : 'SatDump'} is not installed on the receiver yet. Re-run install.sh to build it.`) : null,
+    inm ? h('p', { class: 'hint' }, `Click the ${m.active === 'STDC' ? 'STD-C' : 'Aero'} signal you want on the waterfall: the decoder follows the receiver. `
+      + (m.active === 'STDC' ? 'STD-C carriers are continuous, about 2.5 kHz wide.' : 'Aero P-channels are narrow continuous carriers.')) : null,
+    h('p', { class: 'hint', id: 'monLine' }),
+    m.active === 'IRIDIUM' || Object.keys(p.iridium || {}).length ? h('div', { class: 'map air-map', id: 'satMap' }) : null,
+    h('h4', {}, 'Messages'), h('div', { class: 'list', id: 'satMsgs' }));
+  if ($('#satMap')) {
+    p.initMap('#satMap', 'sat', [30, -40], 2);
+    for (const [k, x] of Object.entries(p.iridium || {})) drawIridium(p, k, x);
+  }
+  renderSatMsgs(p); renderMonitorLine(p);
+}
+function drawIridium(p, key, x) {
+  if (!p.satMap) return;
+  let mk = p.satMarks.get(key);
+  if (x.beam_pos) {
+    if (!mk) { mk = { m: L.circleMarker([x.lat, x.lon], { radius: 4, color: '#6fb7d9', fillOpacity: .4, weight: 1 }).addTo(p.satLayer) }; p.satMarks.set(key, mk); }
+    else mk.m.setLatLng([x.lat, x.lon]);
+    mk.m.bindTooltip(`Iridium ${x.sat} beam ${x.beam}`);
+    return;
+  }
+  const icon = L.divIcon({ className: '', iconAnchor: [9, 9], iconSize: null,
+    html: `<div class="ac-pin"><span style="font-size:16px">🛰️</span><span class="cs">IRI ${x.sat}</span></div>` });
+  if (!mk) { mk = { m: L.marker([x.lat, x.lon], { icon }).addTo(p.satLayer), t: null }; p.satMarks.set(key, mk); }
+  else mk.m.setLatLng([x.lat, x.lon]);
+  const tr = (x.track || []).map(q => [q[0], q[1]]);
+  if (tr.length > 1) { if (mk.t) mk.t.setLatLngs(tr); else mk.t = L.polyline(tr, { color: '#e6b54f', weight: 1.5, opacity: .7 }).addTo(p.satLayer); }
+  mk.m.bindPopup(`<b class="pop-call">Iridium satellite ${x.sat}</b><br>${x.lat.toFixed(2)}, ${x.lon.toFixed(2)} · ${x.alt_km} km up<br><small>from its ring alerts</small>`);
+}
+function renderSatMsgs(p) {
+  const box = $('#satMsgs'); if (!box) return;
+  box.innerHTML = '';
+  const list = (p.satMsgs || []).slice(-80).reverse();
+  for (const m of list) {
+    box.append(h('div', { class: 'item' },
+      h('span', { class: 'badge ' + (m.src === 'stdc' ? 'rb' : m.src === 'aero' ? 'dig' : 'bi') }, m.src === 'stdc' ? 'STD-C' : (m.src || '').toUpperCase()),
+      h('span', { class: 'nm' }, [m.title, m.flight, m.reg].filter(Boolean).join(' · ') || '—'),
+      h('span', { class: 'hint' }, utc(m.t)),
+      h('div', { class: 'meta' }, m.sat ? h('span', {}, m.sat) : null, m.les ? h('span', {}, m.les) : null,
+        m.priority ? h('span', { class: 'badge' }, m.priority) : null, m.label ? h('span', { class: 'badge' }, m.label) : null,
+        m.text ? h('span', { class: 'msgtext' }, m.text.slice(0, 1500)) : null)));
+  }
+  if (!list.length) box.append(h('p', {}, 'No SATCOM messages yet.'));
 }

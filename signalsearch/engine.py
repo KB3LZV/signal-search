@@ -116,6 +116,8 @@ class Engine:
         self.air_pos = {}           # positions reported over ACARS/VDL2/HFDL, by address or flight
         self.air_msgs = []          # ACARS / VDL2 / HFDL messages, newest last
         self.ships = {}             # AIS, by MMSI
+        self.sat_msgs = []          # Inmarsat / Iridium messages
+        self.iridium = {}           # Iridium satellites (by id) and beams heard in ring alerts
         from .monitors import MonitorManager
         self.monitors = MonitorManager(self)
 
@@ -376,6 +378,12 @@ class Engine:
                 v.decoder = SlotDecoder(v, v.mode, tools[tool], self._wsjt_decodes, self._decoder_event)
             elif dig == "text":
                 v.decoder = TextDecoder(v, v.mode, self._text)
+            elif dig == "satdump":
+                from .datamodes import satcom
+                exe = satcom.tools()["satdump"]
+                if not exe:
+                    raise RuntimeError("SatDump is not installed on the receiver (re-run install.sh to build it)")
+                v.decoder = satcom.SatDumpDecoder(v, v.mode, exe, self.on_satmsg)
         except Exception as e:
             self.emit("event", dict(vfo=v.id, level="error", text=str(e)))
 
@@ -425,6 +433,26 @@ class Engine:
                     for k in sorted(self.air_pos, key=lambda k: self.air_pos[k]["t"])[:500]:
                         del self.air_pos[k]
         self.emit("airmsg", m)
+
+    def on_satmsg(self, m):
+        m.setdefault("t", time.time())
+        self.sat_msgs = (self.sat_msgs + [m])[-500:]
+        self.emit("satmsg", m)
+
+    def on_iridium(self, p):
+        now = time.time()
+        if p.get("beam_pos"):
+            key = f"b{p['sat']}-{p['beam']}"
+        else:
+            key = f"s{p['sat']}"
+        x = self.iridium.get(key) or dict(track=[])
+        x.update(p, t=now)
+        if not p.get("beam_pos"):
+            x["track"] = (x["track"] + [[p["lat"], p["lon"], round(now)]])[-120:]
+        self.iridium[key] = x
+        for k in [k for k, v in self.iridium.items() if now - v["t"] > 900]:
+            del self.iridium[k]
+        self.emit("iridium", dict(key=key, item=x))
 
     def on_datamsg(self, v, kind, m):
         if kind == "acars":

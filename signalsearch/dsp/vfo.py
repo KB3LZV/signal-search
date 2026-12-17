@@ -42,6 +42,11 @@ MODES = {
     # aircraft and ships, decoded on one or more channels inside the span (AM / NFM to listen)
     "ACARS": dict(lo=-4500, hi=4500, rate=12000, if_min=16000, agc="med", digital="acars"),
     "AIS":   dict(lo=-12500, hi=12500, rate=12000, if_min=48000, agc="off", digital="ais"),
+    # Inmarsat on L-band through SatDump (the channel you click is streamed to it)
+    "STDC":    dict(lo=-2500, hi=2500, rate=12000, if_min=12000, agc="slow", digital="satdump"),
+    "AERO6":   dict(lo=-1200, hi=1200, rate=12000, if_min=8000, agc="slow", digital="satdump"),
+    "AERO12":  dict(lo=-1800, hi=1800, rate=12000, if_min=8000, agc="slow", digital="satdump"),
+    "AERO105": dict(lo=-9000, hi=9000, rate=12000, if_min=24000, agc="slow", digital="satdump"),
 }
 MULTI_KINDS = ("acars", "ais")
 DATA_KINDS = ("aprs", "wsjt", "text")
@@ -170,7 +175,7 @@ class VFO:
         fsd = self.tap.fs_out
         self.fsd = fsd
         self.audio_rate = d["rate"]
-        narrow = self.mode in ("AM", "SAM", "USB", "LSB", "CW", "FREEDV") or d.get("digital") in ("wsjt", "text", "acars") or (
+        narrow = self.mode in ("AM", "SAM", "USB", "LSB", "CW", "FREEDV") or d.get("digital") in ("wsjt", "text", "acars", "satdump") or (
             self.mode == "NFM" and span < 0.4 * fsd)
         self.iff = FIR(bandpass_taps(self.lo, self.hi, fsd)) if narrow else None
         self.dc = DCBlock(0.9995)
@@ -247,7 +252,7 @@ class VFO:
         m = self.mode
         fsd = self.fsd
         dig = MODES[m].get("digital")
-        if dig == "text":
+        if dig in ("text", "satdump"):
             # native PSK31/RTTY decoder works on the complex baseband; the ear gets it at TEXT_TONE Hz
             if self.decoder is not None:
                 self.decoder.feed_iq(iq)
@@ -300,7 +305,7 @@ class VFO:
                 self._feed_rms = r if self._feed_rms == 0 else 0.995 * self._feed_rms + 0.005 * r
                 self.decoder.feed(np.clip(a * (0.08 / self._feed_rms), -1, 1))
             return self.gate_audio(self.agc.process(a))
-        if dig == "text":
+        if dig in ("text", "satdump"):
             return self.gate_audio(self.agc.process(a))
         if dig in MULTI_KINDS:
             dig = None

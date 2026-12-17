@@ -22,6 +22,9 @@ Use it on the computer it runs on, or from any phone, tablet or computer on your
   - **ACARS**: decoded inside Signal Search on every ACARS channel the radio can cover at once (North America 131.550, 130.025, 130.450, 131.125… or Europe 131.725…). Positions found in message text go on the map.
   - **VDL2** (136.x MHz) through dumpvdl2 and **HFDL** (HF, pick a band) through dumphfdl. HFDL needs an HF-capable radio such as the RSP1A.
   - **AIS** ships on 161.975 and 162.025 MHz, decoded inside Signal Search: names, types, course and speed, destinations, aids to navigation, all on a map with tracks.
+- **SATCOM** (Data → **SATCOM**), also by taking over the radio. Needs an L-band patch antenna and an LNA (1.5–1.6 GHz); everything else is installed and ready.
+  - **Inmarsat STD-C** (EGC safety broadcasts, NAVAREA warnings) and **Inmarsat Aero** (600 / 1200 / 10500 bps, ACARS from aircraft) through SatDump: the radio parks on the band and you click the carrier you want on the waterfall; Signal Search streams that channel to SatDump and shows the decoded messages.
+  - **Iridium** through gr-iridium and iridium-toolkit: ring alerts put the satellites and their spot beams on a map, plus pager messages and ACARS over Iridium.
 - **Better DSP.** A shared FFT channelizer gives brick-wall channel filters and runs several receivers at once on a Pi 5. Each receiver has adjustable passband edges you can drag on the spectrum, fast/medium/slow AGC with look-ahead, and spectral noise reduction. There's also an automatic notch for carriers and heterodynes, a manual notch, a wideband noise blanker, a CTCSS tone filter, FM de-emphasis, and automatic or manual squelch.
 - **Frequency Finder.** Set your location by typing coordinates or a grid square, tapping the map, or using a USB GPS (gpsd). It then lists the repeaters and channels around you on a map:
   - Amateur and GMRS repeaters from **RepeaterBook**
@@ -69,7 +72,8 @@ Raspberry Pi OS Bookworm **64-bit** (Debian 12 and Ubuntu 24.04 work too):
 ```bash
 git clone https://github.com/KB3LZV/signal-search.git ~/signal-search
 cd ~/signal-search
-./install.sh            # everything, including the DSD-FME + FreeDV decoders (~10–15 min on a Pi 5)
+./install.sh            # everything, including all the decoders (about an hour on a Pi 5 the first time;
+                        # ./install.sh --no-satcom skips the SATCOM decoders, the longest part)
 ```
 
 For an **RSP1A**, also install SDRplay's driver. The installer downloads it, and you accept SDRplay's licence when it runs:
@@ -170,11 +174,10 @@ aiohttp server: REST API, WebSocket, Frequency Finder (RepeaterBook, RadioRefere
 
 Python 3 + NumPy/SciPy on the server; plain JavaScript (no build step) in the browser; Leaflet for maps. Everything the interface needs, fonts included, is served from the Pi, so it works with no internet. Maps and the online data sources do need internet.
 
-Run the tests with `python3 tests/test_dsp.py`, `python3 tests/smoke_server.py`, `python3 tests/test_decoders.py` and `python3 tests/test_datamodes.py`. The data-mode test makes real APRS packets with Dire Wolf's `gen_packets`, FM-modulates them and checks the stations appear; makes an FT8 transmission with `ft8sim`, plays it through the receiver lined up with the real 15-second slot and checks `jt9` decodes it; decodes simulated JT65 and WSPR; and sends PSK31 and RTTY with tuning errors through the receiver. `python3 tests/test_airsea.py` sends real AIS bursts (the same framing AIS-catcher decodes) and ACARS blocks (checked with acarsdec) through the receiver, pipes DF17 squitters through readsb from the radio's raw IQ, checks dumpvdl2/dumphfdl run on stdin, and checks that monitors take the radio and give it back. The decoder test makes a real FreeDV 700D transmission, plays it through the receiver and checks it decodes; it also starts DSD-FME in every digital mode. The smoke test is end-to-end: it starts the server on the demo band and checks the spectrum, audio, receivers, Finder, band sweep and the DSD-FME decoder. GitHub Actions runs on every push. It runs the full Linux installer, decoder builds included, on Debian 12 arm64 (like Raspberry Pi OS 64-bit), Debian 13 and Ubuntu 24.04, with the decoder and data-mode tests on each. It also runs the DSD and end-to-end tests on Linux, the DSP tests on 32-bit ARM, and the full Windows installer.
+Run the tests with `python3 tests/test_dsp.py`, `python3 tests/smoke_server.py`, `python3 tests/test_decoders.py` and `python3 tests/test_datamodes.py`. The data-mode test makes real APRS packets with Dire Wolf's `gen_packets`, FM-modulates them and checks the stations appear; makes an FT8 transmission with `ft8sim`, plays it through the receiver lined up with the real 15-second slot and checks `jt9` decodes it; decodes simulated JT65 and WSPR; and sends PSK31 and RTTY with tuning errors through the receiver. `python3 tests/test_airsea.py` sends real AIS bursts (the same framing AIS-catcher decodes) and ACARS blocks (checked with acarsdec) through the receiver, pipes DF17 squitters through readsb from the radio's raw IQ, checks dumpvdl2/dumphfdl run on stdin, and checks that monitors take the radio and give it back. `python3 tests/test_satcom.py` checks the Iridium and SatDump parsers, runs SatDump live on IQ streamed from the receiver (it must report the signal's SNR), and feeds gr-iridium's synthetic Iridium burst through iridium-extractor on stdin. The decoder test makes a real FreeDV 700D transmission, plays it through the receiver and checks it decodes; it also starts DSD-FME in every digital mode. The smoke test is end-to-end: it starts the server on the demo band and checks the spectrum, audio, receivers, Finder, band sweep and the DSD-FME decoder. GitHub Actions runs on every push. It runs the full Linux installer, decoder builds included, on Debian 12 arm64 (like Raspberry Pi OS 64-bit), Debian 13 and Ubuntu 24.04, with the decoder and data-mode tests on each. It also runs the DSD and end-to-end tests on Linux, the DSP tests on 32-bit ARM, and the full Windows installer.
 
 ## Roadmap
 
-- SATCOM: Inmarsat AERO and STD-C, and Iridium (needs an L-band patch antenna and LNA)
 - Speech-to-text and translation of receiver audio (the audio tap is ready; the engine is undecided for the Pi 5)
 - P25 / DMR trunk following, P25 Phase 2
 - Spectrum-wide scan with automatic mode recognition
@@ -190,6 +193,7 @@ It builds on the following projects, used under their own licences:
 - [codec2 / FreeDV](https://github.com/drowe67/codec2)
 - [Dire Wolf](https://github.com/wb2osz/direwolf) (APRS)
 - [readsb](https://github.com/wiedehopf/readsb) (ADS-B), [dumpvdl2](https://github.com/szpajder/dumpvdl2), [dumphfdl](https://github.com/szpajder/dumphfdl) and [libacars](https://github.com/szpajder/libacars)
+- [SatDump](https://github.com/SatDump/SatDump) (Inmarsat STD-C / Aero), [gr-iridium](https://github.com/muccc/gr-iridium) and [iridium-toolkit](https://github.com/muccc/iridium-toolkit) (Iridium)
 - The ACARS demodulator is a Python port of [acarsdec](https://github.com/TLeconte/acarsdec)'s
 - [WSJT-X](https://wsjt.sourceforge.io/) (FT8, FT4, JT65, JT9, WSPR) and [JS8Call](http://js8call.com/) (JS8)
 - PSK31 varicode and Baudot tables as used by [fldigi](https://www.w1hkj.org/)

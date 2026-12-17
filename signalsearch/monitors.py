@@ -27,12 +27,21 @@ KINDS = {
     "HFDL": dict(label="HFDL", tool="dumphfdl", pkg="dumphfdl (install.sh builds it)"),
     "ACARS": dict(label="ACARS", tool=None),
     "AIS": dict(label="AIS", tool=None),
+    "STDC": dict(label="Inmarsat STD-C", tool="satdump", pkg="SatDump (install.sh builds it)"),
+    "AERO": dict(label="Inmarsat Aero", tool="satdump", pkg="SatDump (install.sh builds it)"),
+    "IRIDIUM": dict(label="Iridium", tool="iridium", pkg="gr-iridium + iridium-toolkit (install.sh builds them)"),
 }
+AERO_MODES = {"600": "AERO6", "1200": "AERO12", "10500": "AERO105"}
 
 
 def tools(cfg) -> dict:
+    from .datamodes import satcom
     d = cfg.get("decoders", {})
-    return {k: decoders.find_tool(k, d.get(f"{k}_path")) for k in ("readsb", "dumpvdl2", "dumphfdl")}
+    t = {k: decoders.find_tool(k, d.get(f"{k}_path")) for k in ("readsb", "dumpvdl2", "dumphfdl")}
+    s = satcom.tools()
+    t["satdump"] = s["satdump"]
+    t["iridium"] = s["iridium_extractor"] if s["iridium_toolkit"] else None
+    return t
 
 
 def best_center(freqs_hz, rate, avoid=30e3):
@@ -63,12 +72,15 @@ class MonitorManager:
         if not a:
             return dict(active=None)
         dec = a.get("decoder")
+        if dec is None and a.get("vfo") in self.e.vfos:
+            dec = self.e.vfos[a["vfo"]].decoder
         return dict(active=a["kind"], label=KINDS[a["kind"]]["label"], center=a["center"], rate=a["rate"],
                     channels=a.get("channels", []), since=a["since"], info=dict(getattr(dec, "info", {}) or {}),
                     running=bool(dec.running) if dec else True, band=a.get("band"), region=a.get("region"),
+                    variant=a.get("variant"), vfo=a.get("vfo"),
                     errors=list(getattr(dec, "errors", [])[-3:]) if dec else [])
 
-    def start(self, kind, owner=None, band=None, region=None):
+    def start(self, kind, owner=None, band=None, region=None, variant=None, freq=None):
         kind = kind.upper()
         if kind not in KINDS:
             raise ValueError(f"unknown monitor {kind}")
@@ -85,7 +97,7 @@ class MonitorManager:
             prev = self.active["prev"] if self.active else dict(center=e.source.center, rate=e.source.rate)
             self._teardown()
             lo, hi = e.source.describe().get("freq_range", [0, 6e9])
-            plan = self._plan(kind, band, region)
+            plan = self._plan(kind, band, region, freq)
             if not lo <= plan["center"] <= hi:
                 why = " HFDL needs an HF radio such as the RSP1A." if kind == "HFDL" else ""
                 raise RuntimeError(f"This radio can't tune {plan['center'] / 1e6:.3f} MHz "
@@ -96,6 +108,8 @@ class MonitorManager:
             if abs(e.source.rate - plan["rate"]) > 1 and kind in ("ADSB", "VDL2"):
                 raise RuntimeError(f"The radio is running at {e.source.rate / 1e6:.3f} MSPS but "
                                    f"{KINDS[kind]['label']} needs exactly {plan['rate'] / 1e6:.1f} MSPS")
+            if kind == "IRIDIUM" and e.source.rate < 1.9e6:
+                raise RuntimeError("Iridium needs the radio at 2 MSPS or more")
             act = dict(kind=kind, prev=prev, center=e.source.center, rate=e.source.rate, since=time.time(),
                        channels=plan.get("channels", []), band=band, region=region)
             loc = e.cfg["location"]
@@ -108,7 +122,17 @@ class MonitorManager:
             elif kind == "HFDL":
                 act["decoder"] = airband.hfdl(t["dumphfdl"], plan["center"], plan["channels"], rate,
                                               lambda m: e.on_airmsg(m))
-            if act.get("decoder"):
+            elif kind == "IRIDIUM":
+                from .datamodes import satcom
+                st = satcom.tools()
+                act["decoder"] = satcom.IridiumDecoder(st["iridium_extractor"], st["iridium_toolkit"],
+                                                       e.source.center, rate, e.on_satmsg, e.on_iridium)
+            if kind in ("STDC", "AERO"):
+                mode = "STDC" if kind == "STDC" else AERO_MODES.get(str(variant or "600"), "AERO6")
+                act["variant"] = mode
+                v = e.create_vfo(plan["vfo"], mode, owner=owner)
+                act["vfo"] = v.id
+            elif act.get("decoder"):
                 e.raw_sinks.append(act["decoder"])
             else:
                 chans = plan["channels"]
@@ -120,8 +144,15 @@ class MonitorManager:
         e.emit("monitor", self.state())
         return self.state()
 
-    def _plan(self, kind, band, region):
+    def _plan(self, kind, band, region, freq=None):
         rate = self.e.source.rate
+        if kind in ("STDC", "AERO"):
+            from .datamodes import satcom
+            f = float(freq) if freq else (satcom.STDC_CENTER if kind == "STDC" else satcom.AERO_CENTER) + 200e3
+            return dict(center=f - min(300e3, rate * 0.15), rate=rate, vfo=f)
+        if kind == "IRIDIUM":
+            from .datamodes import satcom
+            return dict(center=satcom.IRIDIUM_CENTER, rate=2.4e6)
         if kind == "ADSB":
             return dict(center=1090e6, rate=2.4e6)
         if kind == "VDL2":

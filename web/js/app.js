@@ -178,6 +178,8 @@ class App {
   on_aircraft(m) { this.data.onAircraft(m); }
   on_airmsg(m) { this.data.onAirMsg(m.msg); }
   on_ship(m) { this.data.onShip(m); }
+  on_satmsg(m) { this.data.onSatMsg(m.msg); }
+  on_iridium(m) { this.data.onIridium(m); }
   on_monitor(m) { this.data.onMonitor(m.monitor); }
   on_sweep(m) {
     if (m.state === 'done') { this.sweep = m.result; this.sweepProgress = null; toast(`Sweep done · ${m.result.signals.length} signals`); }
@@ -370,7 +372,7 @@ class App {
     for (const b of $$('[data-panel]')) b.onclick = () => this.openPanel(b.dataset.panel);
     $('#drawerClose').onclick = () => this.closeDrawer();
     $('#monStop').onclick = () => stopMonitor(this.data);
-    $('#monOpen').onclick = () => { this.data.tab = this.data.monitor?.active === 'AIS' ? 'sea' : 'air'; this.openPanel('data'); };
+    $('#monOpen').onclick = () => { const a = this.data.monitor?.active; this.data.tab = a === 'AIS' ? 'sea' : ['STDC', 'AERO', 'IRIDIUM'].includes(a) ? 'sat' : 'air'; this.openPanel('data'); };
     for (const b of $$('.mobilebar [data-m]')) b.onclick = () => {
       if (b.dataset.m === 'controls') { $('#side').classList.toggle('open'); this.closeDrawer(); }
       else this.openPanel('more');

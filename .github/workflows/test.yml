@@ -18,6 +18,7 @@ jobs:
       - run: python tests/smoke_server.py
       - run: python tests/test_datamodes.py
       - run: python tests/test_airsea.py
+      - run: python tests/test_satcom.py
 
   installer:
     # The full Linux installer (with the DSD-FME + FreeDV builds) and real decoder tests
@@ -37,7 +38,7 @@ jobs:
             image: ubuntu:24.04
     runs-on: ${{ matrix.runner }}
     container: ${{ matrix.image }}
-    timeout-minutes: 45
+    timeout-minutes: 110
     steps:
       - name: Base tools a fresh install would have
         run: |
@@ -66,6 +67,10 @@ jobs:
         env:
           REQUIRE_AIRSEA_TOOLS: "1"
         run: python3 tests/test_airsea.py
+      - name: SATCOM tests (SatDump live on the receiver's IQ, gr-iridium burst from stdin, parsers)
+        env:
+          REQUIRE_SATCOM_TOOLS: "1"
+        run: python3 tests/test_satcom.py
 
   linux-armhf-32bit:
     # 32-bit ARM Debian 13, like older Raspberry Pi OS (armhf) installs, run under QEMU
@@ -112,6 +117,7 @@ jobs:
           python tests\smoke_server.py || exit /b 1
           python tests\test_datamodes.py || exit /b 1
           python tests\test_airsea.py || exit /b 1
+          python tests\test_satcom.py || exit /b 1
       - name: The desktop launcher starts the server
         shell: powershell
         run: |
