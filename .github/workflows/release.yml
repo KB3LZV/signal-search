@@ -1,0 +1,35 @@
+name: release
+
+# Push a tag like v0.6.0 to publish a GitHub release with the Windows download attached.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the Windows download
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          grep -q "__version__ = \"$v\"" signalsearch/__init__.py || { echo "tag $GITHUB_REF_NAME does not match signalsearch/__init__.py"; exit 1; }
+          git archive --format=zip --prefix="Signal-Search-$v/" -o "Signal-Search-Windows-$v.zip" HEAD \
+            "Install Signal Search (Windows).cmd" windows signalsearch web docs tests README.md LICENSE .gitattributes
+          unzip -l "Signal-Search-Windows-$v.zip" | tail -1
+          echo "ZIP=Signal-Search-Windows-$v.zip" >> "$GITHUB_ENV"
+          echo "VER=$v" >> "$GITHUB_ENV"
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          notes=".github/release-notes/$GITHUB_REF_NAME.md"
+          [ -f "$notes" ] || { printf 'Signal Search %s\n' "$VER" > /tmp/notes.md; notes=/tmp/notes.md; }
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" "$ZIP" --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" "$ZIP" --title "Signal Search $VER" --notes-file "$notes"
+          fi
