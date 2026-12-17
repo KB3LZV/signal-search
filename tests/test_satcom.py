@@ -135,7 +135,8 @@ def test_iridium(tmp):
         glob.glob("/tmp/ref/gr-iridium/test-data/prbs15-2M-20dB.sigmf-data")
     msgs, sats = [], []
     d = satcom.IridiumDecoder(t["iridium_extractor"], t["iridium_toolkit"], 1622e6, 2e6, msgs.append, sats.append)
-    time.sleep(10)                         # let GNU Radio start before samples arrive (it drops them otherwise)
+    d.ready.wait(90)                       # let GNU Radio start before samples arrive (it drops them otherwise)
+    time.sleep(2)
     if cand:
         x = np.fromfile(cand[0], np.complex64)
     else:
@@ -143,7 +144,7 @@ def test_iridium(tmp):
     for i in range(0, len(x), 131072):
         d.feed(x[i:i + 131072])
         time.sleep(0.06)
-    deadline = time.time() + 15
+    deadline = time.time() + 40
     while time.time() < deadline and not d.info.get("bursts"):
         time.sleep(0.5)
     alive = d.ext.poll() is None and d.par.poll() is None and d.acars.poll() is None

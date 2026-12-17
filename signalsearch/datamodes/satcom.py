@@ -297,6 +297,7 @@ class IridiumDecoder:
         self.q = queue.Queue(maxsize=64)
         self.info = dict(frames=0, ira=0, pager=0, acars=0)
         self.errors = []
+        self.ready = threading.Event()     # set when GNU Radio's flowgraph has started
         for fn in (self._writer, self._reader, self._acars_reader, self._stderr):
             threading.Thread(target=fn, daemon=True).start()
 
@@ -356,6 +357,7 @@ class IridiumDecoder:
             t = raw.decode("utf-8", "replace").strip()
             if not t:
                 continue
+            self.ready.set()
             if "|" in t and "/s" in t:                 # periodic stats line
                 self.info["status"] = t[-120:]
                 mm = re.search(r"\bok:\s+(\d+)\s+\|", t)
