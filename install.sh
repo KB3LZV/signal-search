@@ -29,7 +29,7 @@ apt_try() { for p in "$@"; do sudo apt-get install -y "$p" >/dev/null 2>&1 && ec
 
 say "Installing Python and SDR packages"
 sudo apt-get update
-sudo apt-get install -y python3 python3-numpy python3-scipy python3-aiohttp python3-websocket git cmake build-essential
+sudo apt-get install -y python3 python3-numpy python3-scipy python3-aiohttp python3-websocket git cmake build-essential curl
 apt_try python3-soapysdr soapysdr-tools libsoapysdr-dev soapysdr-module-airspy soapysdr-module-airspyhf \
         soapysdr-module-hackrf soapysdr-module-remote gpsd gpsd-clients
 if [ "$RTL_V4" = 0 ]; then apt_try rtl-sdr soapysdr-module-rtlsdr; fi
