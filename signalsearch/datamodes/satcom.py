@@ -286,11 +286,11 @@ class IridiumDecoder:
         self.ext = subprocess.Popen([extractor, "-c", str(int(center)), "-r", str(int(rate)), "-f", "cf32_le", "-"],
                                     stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                                     creationflags=flags)
-        self.par = subprocess.Popen([py, os.path.join(toolkit, "iridium-parser.py"), "--harder"],
+        self.par = subprocess.Popen([py, "-u", os.path.join(toolkit, "iridium-parser.py"), "--harder"],
                                     stdin=self.ext.stdout, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
                                     cwd=toolkit, creationflags=flags)
         self.ext.stdout.close()
-        self.acars = subprocess.Popen([py, os.path.join(toolkit, "reassembler.py"), "-m", "acars", "-a", "json"],
+        self.acars = subprocess.Popen([py, "-u", os.path.join(toolkit, "reassembler.py"), "-m", "acars", "-a", "json"],
                                       stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
                                       cwd=toolkit, creationflags=flags)
         self.running = True
