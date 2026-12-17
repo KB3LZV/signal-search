@@ -138,6 +138,7 @@ class SatDumpDecoder:
         self.running = True
         self.info = dict(messages=0, pipeline=self.pipeline)
         self.errors = []
+        self.ready = threading.Event()     # set once SatDump's pipeline is running
         self.rs = None
         self.fs_in = None
         self.buf = np.zeros(0, np.complex64)
@@ -183,6 +184,8 @@ class SatDumpDecoder:
             t = re.sub(r"\x1b\[[0-9;]*m", "", raw.decode("utf-8", "replace")).strip()
             if not t:
                 continue
+            if "Start processing" in t:
+                self.ready.set()
             mm = re.search(r"SNR : ([-\d.]+)dB", t)
             if mm:
                 self.info["snr"] = round(float(mm.group(1)), 1)

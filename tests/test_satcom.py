@@ -105,15 +105,18 @@ def test_satdump(tmp):
     for mode in ("STDC", "AERO6"):
         msgs = []
         dec = satcom.SatDumpDecoder(FakeVFO(), mode, t["satdump"], msgs.append)
+        dec.ready.wait(60)                 # SatDump loads plugins (and may fetch TLEs) first
         rng = np.random.default_rng(0)
         n = np.arange(2400)
-        for k in range(130):          # a BPSK carrier at the mode's symbol rate, in noise, for ~13 s (SatDump reports every 10 s)
+        for k in range(300):          # a BPSK carrier at the mode's symbol rate, in noise, until SatDump reports (every 10 s)
             sps = int(FakeVFO.fsd / satcom.INMARSAT[mode][1])
             sym = np.repeat(rng.choice([-1, 1], 2400 // sps + 1), sps)[:2400]
             iq = (sym * np.exp(2j * np.pi * 300 * (n + k * 2400) / FakeVFO.fsd) * 0.3
                   + (rng.standard_normal(2400) + 1j * rng.standard_normal(2400)) * 0.05).astype(np.complex64)
             dec.feed_iq(iq)
             time.sleep(0.1)
+            if k > 120 and (dec.info.get("snr", 0) > 5 or dec.info.get("bad_frames", 0) > 0):
+                break
         time.sleep(1.0)
         alive = dec.proc.poll() is None
         errs = list(dec.errors)
@@ -132,6 +135,7 @@ def test_iridium(tmp):
         glob.glob("/tmp/ref/gr-iridium/test-data/prbs15-2M-20dB.sigmf-data")
     msgs, sats = [], []
     d = satcom.IridiumDecoder(t["iridium_extractor"], t["iridium_toolkit"], 1622e6, 2e6, msgs.append, sats.append)
+    time.sleep(10)                         # let GNU Radio start before samples arrive (it drops them otherwise)
     if cand:
         x = np.fromfile(cand[0], np.complex64)
     else:
