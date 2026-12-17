@@ -94,7 +94,7 @@ The service runs as `signal-search` (`sudo systemctl status signal-search`). Set
 
 ## Install on Windows 10 / 11
 
-1. On GitHub, click **Code → Download ZIP** and extract it (or `git clone` the repository).
+1. Download **`Signal-Search-Windows-<version>.zip`** from the [latest release](https://github.com/KB3LZV/signal-search/releases/latest) and extract it (or click **Code → Download ZIP**, or `git clone` the repository).
 2. Double-click **`Install Signal Search (Windows).cmd`**. If Windows SmartScreen warns about a downloaded file, choose *More info → Run anyway*.
 3. Windows asks once for permission to add a firewall rule. The rule only covers your home (Private) network, and it lets phones and tablets connect.
 4. Start it from the **Signal Search** shortcut on the desktop or Start menu. Your browser opens at `http://localhost:8073/`.
@@ -102,7 +102,8 @@ The service runs as `signal-search` (`sudo systemctl status signal-search`). Set
 The installer puts everything in `%LOCALAPPDATA%\SignalSearch`, and no admin rights are needed apart from the firewall rule. It installs a private Python with SoapySDR, the RTL-SDR, Airspy, Airspy HF+, HackRF and SoapyRemote drivers, and DSD-FME for DMR, P25, YSF, NXDN and D-STAR. Settings are kept in `%APPDATA%\SignalSearch` and recordings in `Documents\Signal Search`.
 
 - **RTL-SDR and HackRF** need the WinUSB driver once. Install it with [Zadig](https://zadig.akeo.ie); for an RTL-SDR, choose "Bulk-In, Interface (Interface 0)".
-- **Not on Windows yet:** SDRplay RSPs (there is no ready-made SoapySDR module for Windows), FreeDV, APRS, the WSJT-X modes, ADS-B, VDL2 and HFDL. PSK31, RTTY, ACARS and AIS work on Windows. Use the Pi/Linux install for those, or serve the RSP from a Linux machine with SoapyRemote.
+- **To update:** download the new release, extract it and run the installer again. Your settings, bookmarks and recordings are kept.
+- **Not on Windows yet:** SDRplay RSPs (there is no ready-made SoapySDR module for Windows), FreeDV, APRS, the WSJT-X modes, ADS-B, VDL2, HFDL and SATCOM. PSK31, RTTY, ACARS and AIS work on Windows, as do the tuning knob, Finder, band search and every analog and DMR/P25/YSF/NXDN/D-STAR mode. Use the Pi/Linux install for those, or serve the RSP from a Linux machine with SoapyRemote.
 - Options for PowerShell: `windows\install.ps1 -AutoStart` starts it at log-in, and `-NoDecoders` skips DSD-FME. To uninstall, run `windows\uninstall.cmd`.
 
 ## Setting up the Frequency Finder
