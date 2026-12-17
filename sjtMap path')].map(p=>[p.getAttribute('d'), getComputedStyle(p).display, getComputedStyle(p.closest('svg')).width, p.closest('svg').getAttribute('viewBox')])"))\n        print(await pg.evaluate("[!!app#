@@ -1,1 +1,0 @@
-        print(await pg.evaluate("[...document.querySelectorAll('.data.wsjtMap, app.data.wsjtMarks.size, app.data.wsjtLayer.getLayers().length, document.querySelectorAll('#wsjtMap path').length, app.data.tab]"))
