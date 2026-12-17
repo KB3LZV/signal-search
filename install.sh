@@ -2,8 +2,9 @@
 # Signal Search installer for Raspberry Pi 5 (Raspberry Pi OS Bookworm 64-bit), Debian 12 and Ubuntu 24.04.
 #
 #   ./install.sh                         core app + SoapySDR + RTL-SDR/Airspy/HackRF/SoapyRemote modules
-#   ./install.sh --sdrplay ~/Downloads/SDRplay_RSP_API-Linux-3.15.2.run
-#                                        also install the SDRplay API (RSP1A/RSPdx/RSPduo…) + SoapySDRPlay3
+#   ./install.sh --sdrplay download      also download + install the SDRplay API 3.15.2 (RSP1A/RSPdx/RSPduo…)
+#                                        and SoapySDRPlay3; you accept SDRplay's licence when it runs
+#   ./install.sh --sdrplay ~/Downloads/SDRplay_RSP_API-Linux-3.15.2.run   (same, with a file you downloaded)
 #   ./install.sh --rtl-v4                build the RTL-SDR Blog driver (needed for RTL-SDR Blog V4 dongles)
 #   ./install.sh --decoders              also build DSD-FME and FreeDV (takes ~10 min on a Pi 5)
 #   ./install.sh --no-service            don't install the systemd service
@@ -53,6 +54,17 @@ if [ "$RTL_V4" = 1 ]; then
   cmake --build "$BUILD/SoapyRTLSDR/build" -j "$(nproc)" && sudo cmake --install "$BUILD/SoapyRTLSDR/build"
 fi
 
+if [ "$SDRPLAY_RUN" = "download" ]; then
+  say "Downloading the SDRplay API 3.15.2"
+  SDRPLAY_RUN="$BUILD/SDRplay_RSP_API-Linux-3.15.2.run"
+  curl -fL --retry 3 -o "$SDRPLAY_RUN" https://www.sdrplay.com/software/SDRplay_RSP_API-Linux-3.15.2.run \
+    || { echo "  Download failed; get it from https://www.sdrplay.com/api/ and use --sdrplay <file>"; SDRPLAY_RUN=""; }
+fi
+if [ -n "$SDRPLAY_RUN" ] && [ ! -f "$SDRPLAY_RUN" ]; then
+  echo "  SDRplay API file not found: $SDRPLAY_RUN"
+  echo "  Skipping the RSP driver for now. Re-run later with:  ./install.sh --sdrplay download"
+  SDRPLAY_RUN=""
+fi
 if [ -n "$SDRPLAY_RUN" ]; then
   say "Installing the SDRplay API (you will be asked to accept SDRplay's licence)"
   chmod +x "$SDRPLAY_RUN"
@@ -65,8 +77,7 @@ if [ -n "$SDRPLAY_RUN" ]; then
 elif ! SoapySDRUtil --info 2>/dev/null | grep -qi sdrplay; then
   echo
   echo "  RSP1A note: SDRplay's API needs a licence click-through, so it can't be downloaded automatically."
-  echo "  Download the Linux API (ARM64 is included) from https://www.sdrplay.com/api/ then run:"
-  echo "      ./install.sh --sdrplay ~/Downloads/SDRplay_RSP_API-Linux-<version>.run"
+  echo "  To add it, run:  ./install.sh --sdrplay download"
 fi
 
 if [ "$DECODERS" = 1 ]; then

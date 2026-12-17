@@ -65,7 +65,7 @@ cd ~/signal-search
 For an **RSP1A**: download the SDRplay API for Linux (it includes ARM64) from <https://www.sdrplay.com/api/>, then run:
 
 ```bash
-./install.sh --sdrplay ~/Downloads/SDRplay_RSP_API-Linux-*.run
+./install.sh --sdrplay download     # downloads SDRplay API 3.15.2; you accept its licence when it runs
 ```
 
 Then open `http://<pi-address>:8073/` on any device and choose your radio in **Settings → Receiver hardware**.
