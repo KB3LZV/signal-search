@@ -461,6 +461,8 @@ class App {
     if (info.nac) rows.push(['NAC', info.nac]);
     if (info.ran) rows.push(['RAN', info.ran]);
     if (info.call) rows.push(['Callsign', info.call]);
+    if (info.sync != null) rows.push(['Modem sync', String(info.sync) === '1' ? 'locked' : 'searching']);
+    if (info.snr != null) rows.push(['SNR', `${info.snr} dB`]);
     if (info.enc) rows.push(['Encryption', 'ENC (muted)']);
     $('#digiInfo').innerHTML = rows.map(([k, x]) => `<b>${esc(k)}</b><span>${esc(x)}</span>`).join('');
     if (info.tg || info.src || info.call) $('#chanText').textContent = [info.tg && `TG ${info.tg}`, info.src && `ID ${info.src}`, info.call].filter(Boolean).join(' · ');

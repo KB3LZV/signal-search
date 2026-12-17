@@ -1,22 +1,25 @@
 #!/usr/bin/env bash
 # Signal Search installer for Raspberry Pi 5 (Raspberry Pi OS Bookworm 64-bit), Debian 12 and Ubuntu 24.04.
 #
-#   ./install.sh                         core app + SoapySDR + RTL-SDR/Airspy/HackRF/SoapyRemote modules
+#   ./install.sh                         everything: app, SoapySDR + RTL-SDR/Airspy/HackRF/SoapyRemote modules,
+#                                        and the DSD-FME + FreeDV digital voice decoders (~10 min to build on a Pi 5)
 #   ./install.sh --sdrplay download      also download + install the SDRplay API 3.15.2 (RSP1A/RSPdx/RSPduo…)
 #                                        and SoapySDRPlay3; you accept SDRplay's licence when it runs
 #   ./install.sh --sdrplay ~/Downloads/SDRplay_RSP_API-Linux-3.15.2.run   (same, with a file you downloaded)
 #   ./install.sh --rtl-v4                build the RTL-SDR Blog driver (needed for RTL-SDR Blog V4 dongles)
-#   ./install.sh --decoders              also build DSD-FME and FreeDV (takes ~10 min on a Pi 5)
+#   ./install.sh --no-decoders           skip building the digital voice decoders
 #   ./install.sh --no-service            don't install the systemd service
 set -euo pipefail
 
 APP_DIR="$(cd "$(dirname "$0")" && pwd)"
-SDRPLAY_RUN=""; RTL_V4=0; DECODERS=0; SERVICE=1
+USER="${USER:-$(id -un)}"
+SDRPLAY_RUN=""; RTL_V4=0; DECODERS=1; SERVICE=1
 while [ $# -gt 0 ]; do
   case "$1" in
     --sdrplay) SDRPLAY_RUN="$2"; shift 2 ;;
     --rtl-v4) RTL_V4=1; shift ;;
-    --decoders) DECODERS=1; shift ;;
+    --decoders) DECODERS=1; shift ;;          # default now; kept for old instructions
+    --no-decoders) DECODERS=0; shift ;;
     --no-service) SERVICE=0; shift ;;
     -h|--help) sed -n '2,12p' "$0"; exit 0 ;;
     *) echo "unknown option $1"; exit 1 ;;
@@ -80,9 +83,12 @@ elif ! SoapySDRUtil --info 2>/dev/null | grep -qi sdrplay; then
   echo "  To add it, run:  ./install.sh --sdrplay download"
 fi
 
+DECODER_NOTE=""
 if [ "$DECODERS" = 1 ]; then
-  say "Building digital voice decoders"
-  "$APP_DIR/scripts/install-decoders.sh"
+  say "Digital voice decoders (DSD-FME + FreeDV)"
+  if ! bash "$APP_DIR/scripts/install-decoders.sh"; then
+    DECODER_NOTE="  ⚠ The digital voice decoders did not build. Analog modes work; retry with: scripts/install-decoders.sh --force"
+  fi
 fi
 
 if [ "$SERVICE" = 1 ]; then
@@ -90,11 +96,13 @@ if [ "$SERVICE" = 1 ]; then
   sed -e "s|@USER@|$USER|g" -e "s|@APP_DIR@|$APP_DIR|g" "$APP_DIR/scripts/signal-search.service" \
     | sudo tee /etc/systemd/system/signal-search.service >/dev/null
   sudo systemctl daemon-reload
-  sudo systemctl enable --now signal-search
+  sudo systemctl enable signal-search
+  sudo systemctl restart signal-search
 fi
 
 IP="$(hostname -I 2>/dev/null | awk '{print $1}')"
 say "Done"
+[ -n "$DECODER_NOTE" ] && echo "$DECODER_NOTE"
 echo "  Open http://${IP:-<pi-address>}:8073/ on any phone, tablet or computer on your network."
 echo "  Detected radios:"; SoapySDRUtil --find 2>/dev/null | grep -E "driver|label" | sed 's/^/    /' || true
 echo "  If you just plugged in an RTL-SDR for the first time, reboot once so the TV driver blacklist applies."

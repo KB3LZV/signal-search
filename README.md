@@ -59,16 +59,20 @@ Raspberry Pi OS Bookworm **64-bit** (Debian 12 and Ubuntu 24.04 work too):
 ```bash
 git clone https://github.com/KB3LZV/signal-search.git ~/signal-search
 cd ~/signal-search
-./install.sh --decoders            # core + SoapySDR + DSD-FME + FreeDV (~10 min)
+./install.sh            # everything, including the DSD-FME + FreeDV decoders (~10–15 min on a Pi 5)
 ```
 
-For an **RSP1A**: download the SDRplay API for Linux (it includes ARM64) from <https://www.sdrplay.com/api/>, then run:
+For an **RSP1A**, also install SDRplay's driver. The installer downloads it, and you accept SDRplay's licence when it runs:
 
 ```bash
 ./install.sh --sdrplay download     # downloads SDRplay API 3.15.2; you accept its licence when it runs
 ```
 
 Then open `http://<pi-address>:8073/` on any device and choose your radio in **Settings → Receiver hardware**.
+
+Running the installer again is safe. It updates what's needed and skips the decoders if they're already built. To skip the decoders altogether, use `--no-decoders`.
+
+An SDR can only be used by one program at a time. If another program on the Pi has the radio, such as a repeater monitor, stop it first (`sudo systemctl stop <service>`), then `sudo systemctl restart signal-search`.
 
 Try it without a radio: `python3 -m signalsearch --demo`
 
@@ -149,7 +153,7 @@ aiohttp server: REST API, WebSocket, Frequency Finder (RepeaterBook, RadioRefere
 
 Python 3 + NumPy/SciPy on the server; plain JavaScript (no build step) in the browser; Leaflet for maps. Everything the interface needs, fonts included, is served from the Pi, so it works with no internet. Maps and the online data sources do need internet.
 
-Run the tests with `python3 tests/test_dsp.py` and `python3 tests/smoke_server.py`. The smoke test is end-to-end: it starts the server on the demo band and checks the spectrum, audio, receivers, Finder, band sweep and the DSD-FME decoder. GitHub Actions runs both on Linux and on Windows, the Windows run going through the full installer, on every push.
+Run the tests with `python3 tests/test_dsp.py`, `python3 tests/smoke_server.py` and `python3 tests/test_decoders.py`. The decoder test makes a real FreeDV 700D transmission, plays it through the receiver and checks it decodes; it also starts DSD-FME in every digital mode. The smoke test is end-to-end: it starts the server on the demo band and checks the spectrum, audio, receivers, Finder, band sweep and the DSD-FME decoder. GitHub Actions runs on every push. It runs the full Linux installer, decoder builds included, on Debian 12 arm64 (like Raspberry Pi OS 64-bit), Debian 13 and Ubuntu 24.04, with the decoder tests on each. It also runs the DSD and end-to-end tests on Linux, the DSP tests on 32-bit ARM, and the full Windows installer.
 
 ## Roadmap
 

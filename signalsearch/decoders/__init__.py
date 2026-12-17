@@ -36,6 +36,8 @@ EVENT_PATTERNS = [
     ("ran", re.compile(r"\bRAN[=: ]+(\d+)", re.I)),
     ("call", re.compile(r"\b(?:MY|UR|RPT1|RPT2|CSD)[=: ]+([A-Z0-9/ ]{3,8})", re.I)),
     ("enc", re.compile(r"\b(ENC|Encrypted|ALG)\b", re.I)),
+    ("sync", re.compile(r"\bsync:\s*(\d)")),                 # freedv_rx -v
+    ("snr", re.compile(r"\bsnr:\s*(-?[\d.]+)\s*dB")),
 ]
 
 

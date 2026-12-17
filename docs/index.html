@@ -78,7 +78,7 @@ footer{border-top:1px solid var(--line);margin-top:60px;padding:24px 0 40px;colo
 <h2 id="install">Install on a Raspberry Pi 5</h2>
 <pre>git clone https://github.com/KB3LZV/signal-search.git ~/signal-search
 cd ~/signal-search
-./install.sh --decoders
+./install.sh                       # includes the digital voice decoders
 # RSP1A: download the SDRplay API from sdrplay.com/api, then
 ./install.sh --sdrplay ~/Downloads/SDRplay_RSP_API-Linux-*.run</pre>
 <p>Then open <b>http://&lt;your-pi&gt;:8073</b> on any device on your network. It's meant for home networks: there's no login, so don't expose it to the internet.</p>

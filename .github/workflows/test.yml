@@ -17,6 +17,46 @@ jobs:
       - run: python tests/test_dsp.py
       - run: python tests/smoke_server.py
 
+  installer:
+    # The full Linux installer (with the DSD-FME + FreeDV builds) and real decoder tests
+    name: installer (${{ matrix.name }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Debian 12 arm64 (Raspberry Pi OS 64-bit)
+            runner: ubuntu-24.04-arm
+            image: debian:bookworm
+          - name: Debian 13 amd64
+            runner: ubuntu-latest
+            image: debian:trixie
+          - name: Ubuntu 24.04 amd64
+            runner: ubuntu-24.04
+            image: ubuntu:24.04
+    runs-on: ${{ matrix.runner }}
+    container: ${{ matrix.image }}
+    timeout-minutes: 45
+    steps:
+      - name: Base tools a fresh install would have
+        run: |
+          apt-get update -qq
+          DEBIAN_FRONTEND=noninteractive apt-get install -y -qq sudo git ca-certificates curl lsb-release >/dev/null
+      - uses: actions/checkout@v4
+      - name: ./install.sh --no-service
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: ./install.sh --no-service
+      - name: Installer is safe to run again (decoders are not rebuilt)
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: ./install.sh --no-service 2>&1 | tee rerun.log; grep -q "already installed" rerun.log
+      - name: DSP tests
+        run: python3 tests/test_dsp.py
+      - name: Digital voice tests (real FreeDV decode through the receiver, every DSD-FME mode)
+        run: python3 tests/test_decoders.py
+      - name: End-to-end smoke test
+        run: python3 tests/smoke_server.py
+
   linux-armhf-32bit:
     # 32-bit ARM Debian 13, like older Raspberry Pi OS (armhf) installs, run under QEMU
     runs-on: ubuntu-latest
