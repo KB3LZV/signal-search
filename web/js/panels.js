@@ -213,7 +213,7 @@ export async function renderSettings(app, body) {
       } }, 'Use this receiver'),
       h('button', { class: 'btn small', onclick: () => renderSettings(app, body) }, 'Rescan'),
       h('span', { class: 'hint' }, src.error ? '⚠ ' + src.error : `Now: ${src.label || '—'}`)),
-    h('p', { class: 'hint' }, 'The RSP1A covers 1 kHz–2 GHz including HF. RTL-SDRs need direct sampling (Device panel) for HF. ' +
+    h('p', { class: 'hint' }, 'The RSP1A covers 1 kHz–2 GHz including HF. RTL-SDRs with an R820T tuner (NESDR SMArt v5, RTL-SDR v3) switch to direct sampling for HF by themselves below 24 MHz. ' +
       'For the Pi 5, 2–3 MSPS leaves plenty of headroom for several receivers.'),
 
     h('h4', {}, 'Data sources'),
@@ -256,6 +256,7 @@ export async function renderSettings(app, body) {
       h('b', {}, 'Open on any device'), h('span', {}, location.origin),
       h('b', {}, 'Rig control (rigctl)'), h('span', {}, cfg.rigctl.enabled ? `TCP port ${cfg.rigctl.port} · use Hamlib model 2 (NET rigctl)` : 'off'),
       h('b', {}, 'Version'), h('span', {}, app.version),
+      h('b', {}, 'User manual'), h('a', { href: '/manual/', target: '_blank', rel: 'noopener' }, 'Open the Signal Search manual'),
       h('b', {}, 'Source code'), h('a', { href: 'https://github.com/KB3LZV/signal-search', target: '_blank', rel: 'noopener' }, 'github.com/KB3LZV/signal-search'),
       h('b', {}, 'Project page'), h('a', { href: 'https://kb3lzv.us', target: '_blank', rel: 'noopener' }, 'kb3lzv.us')),
     h('p', { class: 'hint' }, 'Signal Search is meant for your home network. Do not forward its port to the internet: it has no login.'));
@@ -326,7 +327,7 @@ export function renderSearch(app, body) {
           app.scanState[v.id] = { state: 'scan' }; renderSearch(app, body);
         } }, `▶ Search on receiver ${v?.id ?? ''}`),
       h('span', { class: 'hint', id: 'ssStatus' }, scanning ? `${scanning.state}${scanning.item ? ' · ' + fmtFreq(scanning.item.freq, 4) : ''}` : '')),
-    h('p', { class: 'hint' }, 'Tip: for HF, an SDRplay RSP1A covers it directly. RTL-SDRs need direct sampling turned on in the Device panel (or an upconverter).'));
+    h('p', { class: 'hint' }, 'Tip: for HF, an SDRplay RSP1A covers it directly. An NESDR SMArt v5 or RTL-SDR v3 switches to direct sampling by itself below 24 MHz; other RTL-SDRs need an upconverter.'));
 
   const cv = $('#swCanvas');
   cv.onclick = e => {

@@ -262,7 +262,7 @@ export function renderSat(p, box) {
   const inm = m.active === 'STDC' || m.active === 'AERO';
   p.aeroRate ||= localStorage.getItem('ss.aerorate') || '600';
   add(box,
-    h('p', { class: 'note' }, 'SATCOM needs an L-band patch antenna and a low-noise amplifier (LNA) for 1.5–1.6 GHz; most LNAs take bias-tee power from the radio. These take over the radio until you press Stop.'),
+    h('p', { class: 'note' }, 'SATCOM needs an L-band patch antenna and a low-noise amplifier (LNA) for 1.5–1.6 GHz; the LNA is powered by the radio's bias tee or, for radios without one (like the NESDR SMArt), a bias-tee injector. These take over the radio until you press Stop.'),
     monitorButtons(p, [['STDC', 'Inmarsat STD-C'], ['AERO', 'Inmarsat Aero', () => ({ variant: p.aeroRate })], ['IRIDIUM', 'Iridium']]),
     h('div', { class: 'row tight' }, h('label', {}, 'Aero channel rate'),
       h('select', { onchange: e => { p.aeroRate = e.target.value; localStorage.setItem('ss.aerorate', p.aeroRate); } },

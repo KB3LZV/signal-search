@@ -28,6 +28,7 @@ from .rigctl import RigCtl
 log = logging.getLogger("server")
 WEB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "web")
 DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
+DOCS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "docs")
 SPEC_HDR = struct.Struct("<BBHdddI")
 AUDIO_HDR = struct.Struct("<BBHI")
 
@@ -636,6 +637,12 @@ class Server:
     async def index(self, request):
         return web.FileResponse(os.path.join(WEB, "index.html"), headers={"Cache-Control": "no-cache"})
 
+    async def manual(self, request):
+        return web.FileResponse(os.path.join(DOCS, "manual.html"), headers={"Cache-Control": "no-cache"})
+
+    async def manual_redirect(self, request):
+        raise web.HTTPFound("/manual/")
+
     # ------------------------------------------------------------ lifecycle
     async def on_startup(self, app):
         self.loop = asyncio.get_running_loop()
@@ -683,4 +690,9 @@ class Server:
         r.add_get("/sw.js", lambda req: web.FileResponse(os.path.join(WEB, "sw.js"),
                                                           headers={"Service-Worker-Allowed": "/"}))
         r.add_get("/manifest.webmanifest", lambda req: web.FileResponse(os.path.join(WEB, "manifest.webmanifest")))
+        # the user manual (docs/manual.html and its images), served by the receiver so it works with no internet
+        if os.path.isfile(os.path.join(DOCS, "manual.html")):
+            r.add_get("/manual", self.manual_redirect)
+            r.add_get("/manual/", self.manual)
+            r.add_static("/manual/", DOCS)
         return app

@@ -1,5 +1,5 @@
 // Minimal service worker: caches the app shell so the UI loads instantly (and offline on the LAN).
-const CACHE = 'signal-search-v4';
+const CACHE = 'signal-search-v5';
 const SHELL = ['/', '/static/css/app.css', '/static/js/app.js', '/static/js/util.js', '/static/js/audio.js',
   '/static/js/spectrum.js', '/static/js/smeter.js', '/static/js/finder.js', '/static/js/panels.js',
   '/static/js/knob.js', '/static/js/datamodes.js', '/static/js/airsea.js',

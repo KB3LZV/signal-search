@@ -453,8 +453,8 @@ class App {
     else if (name === 'data') this.data.render(body);
     else if (name === 'more') {
       body.innerHTML = '';
-      body.append(h('div', { class: 'list' }, ...[['search', 'Band search (sweep and search scan)'], ['data', 'Data, aircraft and ships (APRS, ADS-B, AIS, FT8…)'], ['bookmarks', 'Memories'], ['shortwave', 'Shortwave schedule'], ['recordings', 'Recordings'], ['settings', 'Settings']]
-        .map(([k, t]) => h('div', { class: 'item', onclick: () => this.openPanel(k) }, h('span', { class: 'nm' }, t), h('span'), h('span', {}, '›')))));
+      body.append(h('div', { class: 'list' }, ...[['search', 'Band search (sweep and search scan)'], ['data', 'Data, aircraft and ships (APRS, ADS-B, AIS, FT8…)'], ['bookmarks', 'Memories'], ['shortwave', 'Shortwave schedule'], ['recordings', 'Recordings'], ['settings', 'Settings'], ['manual', 'User manual']]
+        .map(([k, t]) => h('div', { class: 'item', onclick: () => k === 'manual' ? window.open('/manual/', '_blank', 'noopener') : this.openPanel(k) }, h('span', { class: 'nm' }, t), h('span'), h('span', {}, '›')))));
     }
   }
   closeDrawer() { $('#drawer').classList.remove('open'); this.panel = null; this.refreshSignals = null; for (const b of $$('[data-panel]')) b.classList.remove('on'); }

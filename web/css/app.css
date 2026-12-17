@@ -74,6 +74,7 @@ svg { width: 18px; height: 18px; fill: currentColor; }
   background: linear-gradient(180deg, #fff7dd, #f2cf7a 60%, #d8a03a); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .splash-sub { color: var(--muted); letter-spacing: .18em; text-transform: uppercase; font-size: 11px; margin: 4px 0 22px; }
 .splash-note { color: var(--muted); margin-top: 14px; font-size: 12px; min-height: 16px; }
+.splash-manual { display: inline-block; margin-top: 10px; font-size: 13px; color: var(--gold); text-decoration: none; border-bottom: 1px dotted rgba(230,181,79,.5); }
 .waves { position: absolute; left: 50%; top: 22%; width: 0; height: 0; }
 .waves i { position: absolute; left: -60px; top: -60px; width: 120px; height: 120px; border-radius: 50%;
   border: 2px solid rgba(254, 245, 217, .55); animation: wave 3.2s linear infinite; }

@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Signal Search User Manual · Signal Warden web SDR</title>
+<meta name="description" content="The Signal Search user manual: choosing a radio, installing on a Raspberry Pi 5, Linux or Windows, tuning, digital voice, data modes, aircraft, ships and SATCOM.">
+<link rel="icon" href="img/favicon.png">
+<style>
+@font-face{font-family:Exo2;src:url(fonts/exo-2-latin-900-italic.woff2) format("woff2");font-weight:900;font-style:italic}
+@font-face{font-family:Inter;src:url(fonts/inter-latin-400-normal.woff2) format("woff2");font-weight:400}
+@font-face{font-family:Inter;src:url(fonts/inter-latin-600-normal.woff2) format("woff2");font-weight:600}
+@font-face{font-family:JBMono;src:url(fonts/jetbrains-mono-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:DSEG7;src:url(fonts/DSEG7Classic-Bold.woff2) format("woff2")}
+:root{--gold:#e6b54f;--amber:#f8ad2b;--cream:#fef5d9;--muted:#8ea6b4;--line:rgba(230,181,79,.22);--navy:#051319;--sky:#02425c;--water:#015b7a}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:96px}
+body{margin:0;font:16px/1.65 Inter,system-ui,sans-serif;color:var(--cream);
+ background:radial-gradient(1100px 600px at 80% 0%,rgba(248,173,43,.14),transparent 60%),linear-gradient(180deg,#02425c 0%,#051319 30%,#030b10 100%) fixed}
+a{color:var(--gold)}
+code,kbd,.mono{font-family:JBMono,ui-monospace,monospace;font-size:.9em}
+code{background:rgba(2,10,15,.8);border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:#fff3cf}
+kbd{background:linear-gradient(180deg,#123848,#0a2533);border:1px solid rgba(230,181,79,.4);border-bottom-width:2px;border-radius:6px;padding:1px 7px;color:var(--cream);white-space:nowrap}
+.ui{font-weight:600;color:#ffe3a3;white-space:nowrap}
+pre{background:#020a0f;border:1px solid var(--line);border-radius:12px;padding:14px 16px;overflow:auto;color:#fef5d9;font:14px/1.55 JBMono,ui-monospace,monospace}
+pre .c{color:#7fa3b5}
+.top{display:flex;align-items:center;gap:14px;padding:18px 24px;border-bottom:1px solid var(--line);background:rgba(3,11,16,.55);backdrop-filter:blur(8px);position:sticky;top:0;z-index:5}
+.top img{height:46px}
+.top .wm{font:900 italic 21px Exo2,sans-serif;letter-spacing:.05em;background:linear-gradient(180deg,#fff7dd,#f2cf7a 60%,#d8a03a);-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1.05}
+.top .wm small{display:block;font:600 11px Inter,sans-serif;letter-spacing:.22em;color:var(--muted);-webkit-text-fill-color:var(--muted)}
+.top nav{margin-left:auto;display:flex;gap:18px;font-weight:600;font-size:15px}
+.top nav a{text-decoration:none}
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:40px;max-width:1240px;margin:0 auto;padding:0 24px}
+.toc{position:sticky;top:96px;align-self:start;max-height:calc(100vh - 110px);overflow:auto;padding:26px 4px 30px 0;font-size:14px}
+.toc b{display:block;font:900 italic 14px Exo2,sans-serif;letter-spacing:.12em;color:var(--gold);text-transform:uppercase;margin:0 0 10px}
+.toc ol{list-style:none;margin:0;padding:0;counter-reset:t}
+.toc li{counter-increment:t}
+.toc a{display:block;padding:4px 10px;border-left:2px solid transparent;color:#c9d6dc;text-decoration:none;border-radius:0 8px 8px 0}
+.toc a::before{content:counter(t) ". ";color:var(--muted)}
+.toc a:hover,.toc a.on{color:var(--cream);border-left-color:var(--gold);background:rgba(230,181,79,.08)}
+main{padding:10px 0 60px;min-width:0}
+.cover{display:grid;grid-template-columns:1fr 250px;gap:30px;align-items:center;padding:34px 0 10px}
+.cover img{width:100%;filter:drop-shadow(0 22px 44px rgba(0,0,0,.6))}
+h1{font:900 italic clamp(38px,5.4vw,62px)/1.02 Exo2,sans-serif;margin:0 0 12px;letter-spacing:.02em;
+ background:linear-gradient(180deg,#fff7dd,#f2cf7a 55%,#d8a03a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:19px;color:#dfe7ea;margin:0 0 10px}
+.meta{color:var(--muted);font-size:14px}
+section.ch{padding-top:18px;border-top:1px solid rgba(230,181,79,.12);margin-top:34px}
+h2{font:900 italic 28px Exo2,sans-serif;color:var(--gold);letter-spacing:.05em;text-transform:uppercase;margin:6px 0 14px}
+h2 .n{color:var(--amber);opacity:.65;margin-right:10px}
+h3{font-size:19px;margin:28px 0 8px;color:#fff3cf}
+h4{font:900 italic 14px Exo2,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin:22px 0 6px}
+p,li{color:#dfe7ea}
+li{margin:4px 0}
+.shot{display:block;width:100%;border-radius:12px;border:1px solid var(--line);box-shadow:0 24px 60px rgba(0,0,0,.5);margin:14px 0 6px}
+.cap{color:var(--muted);font-size:13.5px;margin:0 0 18px}
+.fig-row{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+.fig-side{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:26px;align-items:start}
+.fig-side .shot{margin-top:4px}
+.box{background:rgba(5,19,25,.75);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:16px 0}
+.box p:first-child{margin-top:0}.box p:last-child{margin-bottom:0}
+.tip{border-left:4px solid #2bb3a3}
+.warn{border-left:4px solid var(--amber)}
+.stop{border-left:4px solid #e05a4f}
+.box .lbl{font:900 italic 13px Exo2,sans-serif;letter-spacing:.14em;text-transform:uppercase;display:block;margin-bottom:4px}
+.tip .lbl{color:#4fd6c4}.warn .lbl{color:var(--amber)}.stop .lbl{color:#ff8a7d}
+table{width:100%;border-collapse:collapse;margin:14px 0 20px;font-size:14.5px}
+th,td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid rgba(230,181,79,.15)}
+th{font:900 italic 13px Exo2,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);background:rgba(2,66,92,.35)}
+td{color:#dfe7ea}
+.tw{overflow-x:auto}
+.steps{counter-reset:s;list-style:none;padding:0;margin:14px 0}
+.steps>li{counter-increment:s;position:relative;padding:2px 0 12px 48px;min-height:40px}
+.steps>li::before{content:counter(s);position:absolute;left:0;top:0;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;
+ font:900 italic 17px Exo2,sans-serif;color:#071723;background:linear-gradient(180deg,#ffd376,#e9a73a 55%,#c8862a);box-shadow:0 0 14px rgba(248,173,43,.3)}
+.buy{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:18px 0}
+.radio{background:rgba(5,19,25,.8);border:1px solid var(--line);border-radius:16px;padding:20px;position:relative}
+.radio.pick{border-color:rgba(248,173,43,.7);box-shadow:0 0 0 1px rgba(248,173,43,.25),0 18px 50px rgba(0,0,0,.45)}
+.radio .tag{position:absolute;top:-12px;left:18px;font:900 italic 12px Exo2,sans-serif;letter-spacing:.14em;text-transform:uppercase;padding:4px 12px;border-radius:20px;color:#071723;background:linear-gradient(180deg,#ffd376,#e9a73a)}
+.radio .tag.alt{background:linear-gradient(180deg,#8fe3d6,#2bb3a3)}
+.radio h3{margin:8px 0 4px}
+.radio .chip{display:inline-block;font:12px JBMono,monospace;color:var(--muted);margin-bottom:10px}
+.radio ul{padding-left:20px;margin:8px 0 14px}
+.good::marker{content:"✓  ";color:#4fd6c4}.bad::marker{content:"✗  ";color:#ff8a7d}
+.btn{display:inline-block;padding:11px 20px;border-radius:12px;font-weight:600;text-decoration:none;border:1px solid var(--line);color:var(--cream);background:rgba(14,48,71,.8)}
+.btn.gold{background:linear-gradient(180deg,#ffd376,#e9a73a 55%,#c8862a);color:#071723;border-color:#ffe2a0;box-shadow:0 0 20px rgba(248,173,43,.3)}
+.freq{font-family:DSEG7,JBMono,monospace;color:#ffe3a3;letter-spacing:.04em;font-size:.95em}
+.legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 26px;padding:0;list-style:none}
+.legend li{padding-left:34px;position:relative}
+.legend li span{position:absolute;left:0;top:2px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:900 italic 13px Exo2,sans-serif;color:#071723;background:var(--gold)}
+dl.gl{display:grid;grid-template-columns:150px 1fr;gap:6px 18px;margin:10px 0}
+dl.gl dt{font-weight:600;color:#ffe3a3}
+dl.gl dd{margin:0;color:#dfe7ea}
+footer{border-top:1px solid var(--line);margin-top:50px;padding:22px 0 40px;color:var(--muted);font-size:14px}
+.pdf{float:right;margin-top:4px}
+@media(max-width:980px){.layout{grid-template-columns:1fr}.toc{position:static;max-height:none;border-bottom:1px solid var(--line);padding-bottom:10px}
+ .toc ol{columns:2}.top nav{display:none}}
+@media(max-width:720px){.top{position:static}html{scroll-padding-top:12px}.cover{grid-template-columns:1fr}.cover img{max-width:200px;order:-1}.buy,.fig-row,.fig-side{grid-template-columns:1fr}
+ .toc ol{columns:1}.legend{grid-template-columns:1fr}dl.gl{grid-template-columns:1fr}dl.gl dd{margin-bottom:8px}.pdf{float:none}}
+
+/* ---------- print / PDF: light paper, brand accents ---------- */
+@media print{
+ @page{size:Letter;margin:16mm 15mm 18mm}
+ html,body{background:#fff!important;color:#10222b}
+ body{font-size:10.5pt;line-height:1.5}
+ .top{position:static;background:#051319!important;border:0;border-radius:10px;padding:12px 16px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .top nav,.toc,.pdf,.noprint{display:none!important}
+ .layout{display:block;padding:0;max-width:none}
+ main{padding:0}
+ p,li,td,dd{color:#10222b!important}
+ h1{-webkit-text-fill-color:#9a6a12;color:#9a6a12;background:none}
+ .lead{color:#24414f}
+ h2,h4,th,dl.gl dt,.ui{color:#8a5d0c!important}
+ h3{color:#051319}
+ a{color:#015b7a}
+ section.ch{break-before:page;border:0;margin-top:0;padding-top:0}
+ section.ch.cont{break-before:auto;margin-top:24px}
+ .cover{break-after:page;padding-top:60px}
+ .shot{box-shadow:none;border:1px solid #c9d3d8;break-inside:avoid;max-height:95mm;object-fit:contain;object-position:left top}
+ .box,.radio{background:#f7f3e6!important;border-color:#e6cf9a;break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .radio.pick{box-shadow:none}
+ pre,code{background:#f2f5f7!important;color:#051319!important;border-color:#d3dde2}
+ kbd{background:#eef2f4;color:#051319;border-color:#b9c6cd}
+ th{background:#f3ead2!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ td,th{border-color:#e2d6b8}
+ tr,.steps>li,.buy,.fig-side{break-inside:avoid}
+ h2,h3,h4{break-after:avoid}
+ footer{break-before:avoid}
+ .fig-side{grid-template-columns:minmax(0,1fr) 180px}
+ .freq{color:#8a5d0c}
+ .meta,.cap,footer{color:#546b76!important}
+ .btn{border:1px solid #c9a45a;color:#051319!important;background:#fff4d8!important;box-shadow:none}
+ .radio a.btn::after{content:" (" attr(href) ")";font-weight:400;font-size:9pt}
+}
+</style>
+</head>
+<body>
+<header class="top">
+ <img src="img/badge-480.png" alt="Signal Warden">
+ <div class="wm">SIGNAL SEARCH<small>USER MANUAL</small></div>
+ <nav><a href="index.html">Project page</a><a href="Signal-Search-Manual.pdf">PDF</a><a href="https://github.com/KB3LZV/signal-search">GitHub</a></nav>
+</header>
+
+<div class="layout">
+<aside class="toc" id="toc">
+ <b>Contents</b>
+ <ol>
+  <li><a href="#welcome">Welcome</a></li>
+  <li><a href="#radio">Choosing a radio</a></li>
+  <li><a href="#need">What else you need</a></li>
+  <li><a href="#install-pi">Install on a Pi or Linux</a></li>
+  <li><a href="#install-win">Install on Windows</a></li>
+  <li><a href="#first">First start</a></li>
+  <li><a href="#tour">A tour of the screen</a></li>
+  <li><a href="#tuning">Tuning</a></li>
+  <li><a href="#modes">Modes, filters and sound</a></li>
+  <li><a href="#scope">Spectrum and waterfall</a></li>
+  <li><a href="#receivers">Several receivers at once</a></li>
+  <li><a href="#finder">Frequency Finder</a></li>
+  <li><a href="#memories">Memories and the scanner</a></li>
+  <li><a href="#search">Band search</a></li>
+  <li><a href="#sw">Shortwave and HF</a></li>
+  <li><a href="#digital">Digital voice</a></li>
+  <li><a href="#data">Data modes</a></li>
+  <li><a href="#airsea">Aircraft and ships</a></li>
+  <li><a href="#satcom">SATCOM</a></li>
+  <li><a href="#recording">Recording</a></li>
+  <li><a href="#settings">Settings and the Device card</a></li>
+  <li><a href="#phones">Phones, tablets and your network</a></li>
+  <li><a href="#update">Updating</a></li>
+  <li><a href="#trouble">Troubleshooting</a></li>
+  <li><a href="#legal">Listening responsibly</a></li>
+  <li><a href="#glossary">Glossary</a></li>
+ </ol>
+</aside>
+
+<main>
+<div class="cover">
+ <div>
+  <h1>Signal Search<br>User Manual</h1>
+  <p class="lead">Everything you need to go from a radio in a box to repeaters, aircraft, ships, FT8 and satellites on every screen in your house.</p>
+  <p class="meta">For Signal Search 0.6 and later · Raspberry Pi 5, Linux and Windows · by KB3LZV</p>
+  <a class="btn gold pdf" href="Signal-Search-Manual.pdf">Download the PDF</a>
+ </div>
+ <img src="img/badge-480.png" alt="Signal Warden badge">
+</div>
+
+<!-- ============================================================ 1 -->
+<section class="ch" id="welcome">
+<h2><span class="n">1</span>Welcome</h2>
+<p>Signal Search turns a small computer and a software-defined radio (SDR) into a receiver you use from a web browser. Plug the radio into a Raspberry Pi 5 (or any Linux or Windows computer), and every phone, tablet and PC on your home network can listen, tune and watch the band.</p>
+<p>What it can do:</p>
+<ul>
+ <li><b>Listen</b> to AM, FM, single sideband (USB/LSB) and CW: airband, marine, weather radio, ham repeaters, shortwave broadcasts and more.</li>
+ <li><b>Decode digital voice:</b> DMR, P25 Phase 1, YSF, NXDN, D-STAR and FreeDV (unencrypted only).</li>
+ <li><b>Decode data:</b> APRS on a map, FT8, FT4, JT65, JT9, WSPR, JS8, PSK31 and RTTY.</li>
+ <li><b>Track aircraft and ships:</b> ADS-B on a live map, ACARS, VDL2 and HFDL messages, and AIS ships.</li>
+ <li><b>Listen to satellites:</b> Inmarsat STD-C and Aero, and Iridium (with an L-band antenna).</li>
+ <li><b>Find things to listen to:</b> the Frequency Finder lists ham and GMRS repeaters and public-safety channels near you, and tunes them with one tap.</li>
+ <li><b>Search and scan:</b> sweep a whole band into one picture, search-scan a range, or scan your saved channels.</li>
+</ul>
+<div class="box tip"><span class="lbl">New to radio?</span><p>Start with chapters 2–8. They take you from buying a radio to hearing your first signal. Everything after that you can read when you want to try it.</p></div>
+<div class="box tip"><span class="lbl">Try it with no radio</span><p>Signal Search has a built-in <b>demo band</b> with made-up signals, so you can learn the screen before your radio arrives. Choose <span class="ui">Demo band (no hardware)</span> in <span class="ui">Settings → Receiver hardware</span>, or start it with <code>python3 -m signalsearch --demo</code>.</p></div>
+</section>
+
+<!-- ============================================================ 2 -->
+<section class="ch" id="radio">
+<h2><span class="n">2</span>Choosing a radio</h2>
+<p>If you don't have an SDR yet, here is our advice. Both radios below come from Nooelec, use the same RTL2832U chip as most low-cost SDRs, have a 0.5 PPM temperature-compensated oscillator (TCXO) so they stay on frequency, an SMA antenna jack and an aluminium case. Signal Search supports both. The difference is the tuner chip, and that decides what each one is good at.</p>
+
+<div class="buy">
+ <div class="radio pick">
+  <span class="tag">Best first radio</span>
+  <h3>Nooelec NESDR SMArt v5 Bundle</h3>
+  <span class="chip">RTL2832U + R820T2 · 100 kHz – 1.75 GHz · 3 antennas</span>
+  <ul>
+   <li class="good">Covers <b>every band Signal Search uses</b>: HF shortwave, airband, 2 m and 70 cm, marine, weather, ADS-B, AIS and the L-band satellites.</li>
+   <li class="good"><b>HF works with no changes.</b> Below about 25 MHz it uses "direct sampling", and Signal Search switches that on and off for you as you tune.</li>
+   <li class="good">The bundle includes a magnetic antenna base with 2 m of cable and three telescopic antennas for VHF/UHF.</li>
+   <li class="good">Nooelec lists it for ADS-B, ACARS, AIS, airband and broadcast listening.</li>
+   <li class="bad">No bias tee, so an amplified antenna (LNA) needs a separate power injector.</li>
+   <li class="bad">HF in direct-sampling mode is less sensitive than a dedicated HF receiver, and the included antennas are too short for HF. Add a long-wire antenna (see below).</li>
+  </ul>
+  <a class="btn gold" href="https://link.amazon/B0bUVRxYk" rel="nofollow noopener" target="_blank">See it on Amazon</a>
+ </div>
+ <div class="radio">
+  <span class="tag alt">Second radio / L-band</span>
+  <h3>Nooelec NESDR SMArt XTR</h3>
+  <span class="chip">RTL2832U + E4000 · about 65 MHz – 2.3 GHz</span>
+  <ul>
+   <li class="good">Reaches higher, to about 2.3 GHz, and Nooelec rates it more sensitive below 500 MHz and above 1.5 GHz.</li>
+   <li class="good">A good dedicated radio for <b>SATCOM</b> (Inmarsat around 1.54 GHz, Iridium around 1.62 GHz) with a patch antenna and LNA.</li>
+   <li class="bad"><b>No HF.</b> It starts at about 65 MHz, so no shortwave, ham HF, FT8 on HF, HFDL or CB without an upconverter.</li>
+   <li class="bad"><b>Not for ADS-B.</b> Nooelec doesn't recommend it for 1090 MHz, and the E4000 has a gap around 1100–1200 MHz.</li>
+   <li class="bad">No antennas in the box and no bias tee.</li>
+  </ul>
+  <a class="btn" href="https://link.amazon/B0ep7nc6u" rel="nofollow noopener" target="_blank">See it on Amazon</a>
+ </div>
+</div>
+
+<h3>Our recommendation</h3>
+<p><b>Buy the NESDR SMArt v5 bundle first.</b> It does everything in this manual, it comes with antennas, and HF is automatic in Signal Search. Most people never need anything else.</p>
+<p><b>Add the SMArt XTR later only if</b> you get into satellites and want a second radio that sits on an L-band antenna, or you want a little more sensitivity on VHF/UHF. Don't buy it as your only radio: you would lose HF and ADS-B. Signal Search uses one radio at a time, so a second radio means a second Signal Search computer (a second Pi, for example), or swapping radios in Settings.</p>
+
+<div class="tw"><table>
+ <tr><th>What you want to hear</th><th>SMArt v5</th><th>SMArt XTR</th></tr>
+ <tr><td>Shortwave, ham HF, FT8/WSPR on HF, CB, HFDL</td><td>Yes (direct sampling, automatic)</td><td>No</td></tr>
+ <tr><td>FM broadcast, airband, 2 m, marine, weather, APRS, AIS, ACARS, VDL2</td><td>Yes</td><td>Yes</td></tr>
+ <tr><td>70 cm, GMRS, UHF public safety, 800 MHz</td><td>Yes</td><td>Yes</td></tr>
+ <tr><td>ADS-B aircraft on 1090 MHz</td><td>Yes (recommended)</td><td>Not recommended</td></tr>
+ <tr><td>Inmarsat and Iridium (1.5–1.6 GHz)</td><td>Yes, with patch antenna and LNA</td><td>Yes, with patch antenna and LNA (stronger above 1.5 GHz)</td></tr>
+ <tr><td>Antennas included</td><td>Magnetic base + 3 telescopic</td><td>None</td></tr>
+</table></div>
+
+<h3>Antennas and add-ons</h3>
+<ul>
+ <li><b>The bundle's telescopic antennas</b> work best pulled out to a quarter of a wavelength. A handy rule: <b>length in cm ≈ 7150 ÷ frequency in MHz</b>. About 49 cm for 2 m (146 MHz), 55 cm for airband (130 MHz), 44 cm for AIS and weather (162 MHz), 16 cm for 70 cm (446 MHz) and 6.5 cm for ADS-B (1090 MHz). Put the magnetic base on a metal surface (a baking sheet or filing cabinet works) and as high as you can, near a window.</li>
+ <li><b>For HF,</b> run a long wire (10–20 m or more) outdoors, as high as you can, through a 9:1 balun (Nooelec sells the "Balun One Nine" for this). HF from indoors next to computers and LED lights is noisy.</li>
+ <li><b>For SATCOM,</b> you need an L-band patch antenna and a low-noise amplifier (LNA) tuned for 1.5–1.6 GHz. Neither Nooelec radio has a bias tee, so add a bias-tee power injector for the LNA, or buy a patch whose LNA has its own power.</li>
+ <li><b>A USB extension cable</b> lets you move the radio away from the computer's electrical noise.</li>
+</ul>
+
+<h3>Other radios that work</h3>
+<p>Signal Search also supports the SDRplay RSP1A and RSP family (excellent on HF, Linux only for now), the RTL-SDR Blog V3 and V4, Airspy, HackRF, rtl_tcp servers, SoapyRemote and KiwiSDR receivers. If you already own one of these, you can skip this chapter.</p>
+</section>
+
+<!-- ============================================================ 3 -->
+<section class="ch" id="need">
+<h2><span class="n">3</span>What else you need</h2>
+<h3>Option A: a Raspberry Pi 5 (recommended)</h3>
+<ul>
+ <li>Raspberry Pi 5 (4 GB or 8 GB) with the official 27 W USB-C power supply. A weak supply makes the radio drop out.</li>
+ <li>A cooler (the official Active Cooler) and a case.</li>
+ <li>A microSD card of 32 GB or more (64 GB if you'll record a lot), with <b>Raspberry Pi OS Bookworm 64-bit</b>. Use Raspberry Pi Imager and turn on SSH while you set it up.</li>
+ <li>A network connection. Ethernet is best; Wi-Fi works.</li>
+</ul>
+<h3>Option B: a Linux PC</h3>
+<p>Any 64-bit PC running Debian 12 or 13, Ubuntu 24.04 or Raspberry Pi OS works, including an old Windows PC that you converted to Linux. The install steps are the same as for the Pi.</p>
+<h3>Option C: a Windows 10 or 11 PC</h3>
+<p>Signal Search runs on Windows too, with a few features missing (see <a href="#install-win">chapter 5</a>). It's a quick way to try it on the computer you already have.</p>
+<h3>To use it</h3>
+<p>Any modern browser on the same network: Chrome, Edge, Firefox or Safari, on a PC, Mac, iPhone, iPad or Android device.</p>
+</section>
+
+<!-- ============================================================ 4 -->
+<section class="ch" id="install-pi">
+<h2><span class="n">4</span>Install on a Raspberry Pi or Linux PC</h2>
+<ol class="steps">
+ <li><b>Open a terminal on the Pi</b>, either directly or over SSH from another computer (<code>ssh you@pi-address</code>).</li>
+ <li><b>Download Signal Search and run the installer:</b>
+<pre>git clone https://github.com/KB3LZV/signal-search.git ~/signal-search
+cd ~/signal-search
+./install.sh</pre>
+ The installer asks for your password once (for <code>sudo</code>). It installs the radio drivers and builds all the decoders. The first run takes about an hour on a Pi 5; most of that is the SATCOM decoders. To skip them, use <code>./install.sh --no-satcom</code>.</li>
+ <li><b>Reboot once:</b> <code>sudo reboot</code>. This stops Linux's TV-tuner driver from grabbing RTL-SDR radios and applies the USB permissions. Skipping it is the number-one cause of "no radio found".</li>
+ <li><b>Plug in the radio</b> and its antenna.</li>
+ <li><b>Open Signal Search</b> on any device: <code>http://pi-address:8073/</code>, for example <code>http://192.168.0.51:8073/</code>. It starts by itself every time the Pi boots.</li>
+</ol>
+<h4>Installer options</h4>
+<div class="tw"><table>
+ <tr><th>Option</th><th>What it does</th></tr>
+ <tr><td><code>--no-satcom</code></td><td>Skips the SATCOM decoders (SatDump, gr-iridium). Saves the longest part of the install.</td></tr>
+ <tr><td><code>--no-decoders</code></td><td>Skips all the decoders. You keep listening, the Finder and scanning.</td></tr>
+ <tr><td><code>--sdrplay download</code></td><td>Downloads and installs SDRplay's driver for an RSP1A. You accept SDRplay's licence when it runs.</td></tr>
+ <tr><td><code>--rtl-v4</code></td><td>Builds the newer RTL-SDR driver an RTL-SDR Blog V4 needs. Not needed for the Nooelec radios.</td></tr>
+ <tr><td><code>--no-service</code></td><td>Doesn't set it up to start at boot. Start it yourself with <code>python3 -m signalsearch</code>.</td></tr>
+</table></div>
+<div class="box warn"><span class="lbl">One program per radio</span><p>An SDR can only be used by one program at a time. If something else on the Pi uses the radio (another SDR app or a repeater monitor), stop it first with <code>sudo systemctl stop &lt;its service&gt;</code>, then <code>sudo systemctl restart signal-search</code>.</p></div>
+</section>
+
+<!-- ============================================================ 5 -->
+<section class="ch" id="install-win">
+<h2><span class="n">5</span>Install on Windows 10 or 11</h2>
+<ol class="steps">
+ <li><b>Download</b> <code>Signal-Search-Windows-&lt;version&gt;.zip</code> from the <a href="https://github.com/KB3LZV/signal-search/releases/latest">latest release on GitHub</a> and extract it.</li>
+ <li><b>Double-click</b> <span class="ui">Install Signal Search (Windows).cmd</span>. If SmartScreen warns you, choose <span class="ui">More info → Run anyway</span>.</li>
+ <li><b>Allow the firewall rule</b> when Windows asks. It only covers your home (Private) network, and it lets your phone and tablet connect.</li>
+ <li><b>Install the radio's USB driver once with Zadig.</b> Download <a href="https://zadig.akeo.ie">Zadig</a>, plug in the radio, choose <span class="ui">Options → List All Devices</span>, pick <span class="ui">Bulk-In, Interface (Interface 0)</span>, make sure the driver is <b>WinUSB</b>, and click <span class="ui">Replace Driver</span>.</li>
+ <li><b>Start it</b> from the <span class="ui">Signal Search</span> shortcut on the desktop or Start menu. Your browser opens at <code>http://localhost:8073/</code>.</li>
+</ol>
+<p>No admin rights are needed apart from the firewall rule. Settings are kept in <code>%APPDATA%\SignalSearch</code> and recordings in <code>Documents\Signal Search</code>, and both survive updates.</p>
+<div class="box warn"><span class="lbl">Not on Windows yet</span><p>SDRplay radios, FreeDV, APRS, the FT8/WSPR family, ADS-B, VDL2, HFDL and SATCOM need the Linux version. On Windows you get listening, DMR/P25/YSF/NXDN/D-STAR, PSK31, RTTY, ACARS, AIS, the tuning knob, the Finder, band search and the scanner.</p></div>
+<p>PowerShell options: <code>windows\install.ps1 -AutoStart</code> starts Signal Search when you log in, and <code>-NoDecoders</code> skips DSD-FME. To uninstall, run <code>windows\uninstall.cmd</code>.</p>
+</section>
+
+<!-- ============================================================ 6 -->
+<section class="ch" id="first">
+<h2><span class="n">6</span>First start</h2>
+<img class="shot" src="img/manual/splash.jpg" alt="The Signal Search start screen">
+<p class="cap">The start screen. Browsers only play sound after you tap something, so tap Start receiving.</p>
+<ol class="steps">
+ <li><b>Tap <span class="ui">Start receiving</span>.</b></li>
+ <li><b>Choose your radio.</b> Click the device chip at the top (it shows the current radio), or open <span class="ui">Settings → Receiver hardware</span>. Pick your radio from the <span class="ui">Device</span> list, choose a <span class="ui">Sample rate</span> (2.048 or 2.4 MSPS is a good start for an RTL-SDR), and click <span class="ui">Use this receiver</span>. If it isn't listed, press <span class="ui">Rescan</span>, then see <a href="#trouble">Troubleshooting</a>.</li>
+ <li><b>Set your location</b> in the <span class="ui">Finder</span>: type latitude and longitude or a grid square, or tap the map. The Finder, APRS, aircraft and ship distances all use it.</li>
+ <li><b>Enter your callsign</b> in <span class="ui">Settings → Location &amp; GPS</span> if you have one (optional).</li>
+ <li><b>Set the gain.</b> In the <span class="ui">Device</span> card at the bottom of the left panel, start the RTL-SDR gain at about 30–40 dB. Too much gain makes false signals appear everywhere; too little and weak signals disappear.</li>
+ <li><b>Tune something you know.</b> Tap <span class="ui">FM BC</span> in the BAND row for broadcast FM, or <span class="ui">WX</span> for NOAA weather radio. If you hear it, you're done.</li>
+</ol>
+</section>
+
+<!-- ============================================================ 7 -->
+<section class="ch" id="tour">
+<h2><span class="n">7</span>A tour of the screen</h2>
+<img class="shot" src="img/manual/main.jpg" alt="The main Signal Search screen on a desktop">
+<p class="cap">The main screen on a desktop, tuned to a 2 m repeater.</p>
+<ul class="legend">
+ <li><span>1</span><b>Top bar:</b> the panels (<span class="ui">Band search</span>, <span class="ui">Finder</span>, <span class="ui">Data</span>, <span class="ui">Signals</span>, <span class="ui">Memories</span>, <span class="ui">Scanner</span>, <span class="ui">SW Sched</span>, <span class="ui">Recordings</span>, <span class="ui">Settings</span>), the device chip and the speaker (mute) button.</li>
+ <li><span>2</span><b>Left panel:</b> your receivers, then Mode, Filter, AGC &amp; Squelch, Noise &amp; DSP, Audio, Digital and Device cards.</li>
+ <li><span>3</span><b>Frequency display:</b> badges for the receiver, mode, squelch (OPEN when a signal is coming through), tone and recording.</li>
+ <li><span>4</span><b>Tuning controls:</b> the knob, step buttons and SEEK.</li>
+ <li><span>5</span><b>S-meter:</b> signal strength, in S-units and dBFS.</li>
+ <li><span>6</span><b>STEP and BAND rows:</b> how far each click tunes, and one-tap jumps to popular bands.</li>
+ <li><span>7</span><b>Scope toolbar:</b> 2D, 3D or waterfall view, colours, zoom, peak and average traces, signal markers and range.</li>
+ <li><span>8</span><b>Spectrum and waterfall:</b> the band you can see right now. Your receiver is the gold line.</li>
+</ul>
+<p>Panels open in a drawer on the right. Click the same button again, the ✕, or press <kbd>Esc</kbd> to close it.</p>
+<div class="fig-side">
+ <div>
+  <h3>On a phone</h3>
+  <p>On a phone the left panel hides behind <span class="ui">Controls</span> in the bottom bar, next to <span class="ui">Finder</span>, <span class="ui">Signals</span>, <span class="ui">Scan</span> and <span class="ui">More</span>. <span class="ui">More</span> has everything else: band search, data, memories, the shortwave schedule, recordings and settings.</p>
+  <p>Add it to your home screen (Safari: Share → Add to Home Screen; Chrome: ⋮ → Add to Home screen) and it opens full-screen like an app.</p>
+ </div>
+ <img class="shot" src="img/manual/phone.jpg" alt="Signal Search on a phone">
+</div>
+</section>
+
+<!-- ============================================================ 8 -->
+<section class="ch" id="tuning">
+<h2><span class="n">8</span>Tuning</h2>
+<img class="shot" src="img/manual/radiohead.jpg" alt="Frequency display, tuning knob, S-meter and STEP and BAND rows">
+<p class="cap">Frequency display, knob and step buttons, S-meter, and the STEP and BAND rows.</p>
+<p>There are many ways to tune. Use whichever feels natural.</p>
+<div class="tw"><table>
+ <tr><th>To do this</th><th>On a computer</th><th>On a phone or tablet</th></tr>
+ <tr><td>Tune to a signal you see</td><td>Click it on the spectrum or waterfall</td><td>Tap it</td></tr>
+ <tr><td>Move up or down the band</td><td>Turn the knob, mouse wheel over the spectrum, <kbd>←</kbd> <kbd>→</kbd></td><td>Turn the knob, or the ‹ › buttons</td></tr>
+ <tr><td>Move 10 steps at once</td><td>« », <kbd>↑</kbd> <kbd>↓</kbd>, or hold <kbd>Shift</kbd> on the knob</td><td>« »</td></tr>
+ <tr><td>Jump to the next signal</td><td>⏮ SEEK / ⏭ SEEK</td><td>Same</td></tr>
+ <tr><td>Change one digit</td><td>Scroll over the digit, or click its top or bottom half</td><td>Swipe the digit up or down</td></tr>
+ <tr><td>Type a frequency</td><td>Just start typing (<code>146.52</code>, <code>7074k</code>), then <kbd>Enter</kbd>; or double-click the display</td><td>Tap or long-press the display</td></tr>
+ <tr><td>Fine-tune by dragging</td><td>Drag the gold receiver line</td><td>Same</td></tr>
+ <tr><td>Jump to a band</td><td>BAND row buttons</td><td>Same</td></tr>
+</table></div>
+<p><b>Typing frequencies:</b> a plain number is read as MHz (<code>162.55</code>). Add <code>k</code> for kHz (<code>7074k</code>, <code>1010k</code>).</p>
+<p><b>The knob</b> moves one STEP per click. Spin it faster and it speeds up. The label under it shows the current step, for example <span class="ui">12.5 kHz / click</span>. The ‹ › buttons repeat when you hold them.</p>
+<p><b>STEP</b> sets the step size. Signal Search picks a sensible one when you change band or mode (12.5 kHz on VHF FM, 1 kHz on HF sideband, and so on), and you can change it here.</p>
+<p><b>SEEK</b> jumps to the next detected signal above or below you. Clicking near a signal also snaps to its centre.</p>
+<p><b>BAND</b> buttons: 160 m–6 m ham bands, WWV time signals, AM and FM broadcast, the shortwave broadcast bands, CB, Air, 2 m, Marine, WX (weather), VHF and UHF public safety, 70 cm, GMRS and 800 MHz. Each one sets a sensible mode too.</p>
+<div class="box tip"><span class="lbl">The radio follows you</span><p>The radio sees a slice of spectrum (about 2 MHz wide with an RTL-SDR). When you tune outside that slice, the radio moves automatically. Double-click the spectrum to re-centre the radio on the spot you clicked.</p></div>
+</section>
+
+<!-- ============================================================ 9 -->
+<section class="ch" id="modes">
+<h2><span class="n">9</span>Modes, filters and sound</h2>
+<div class="fig-side">
+<div>
+<h3>Mode</h3>
+<div class="tw"><table>
+ <tr><th>Mode</th><th>Use it for</th></tr>
+ <tr><td>NFM</td><td>Narrow FM: ham repeaters, GMRS/FRS, public safety, marine, weather, business radio</td></tr>
+ <tr><td>WFM</td><td>Broadcast FM radio (88–108 MHz)</td></tr>
+ <tr><td>AM</td><td>Airband (118–137 MHz), AM broadcast, shortwave broadcast, CB</td></tr>
+ <tr><td>SAM</td><td>Synchronous AM: steadier shortwave AM when the signal fades</td></tr>
+ <tr><td>USB / LSB</td><td>Single sideband: ham voice (LSB below 10 MHz, USB above), HF aviation and marine (USB)</td></tr>
+ <tr><td>CW</td><td>Morse code</td></tr>
+ <tr><td>Digital voice</td><td>DMR, P25, YSF, NXDN48, NXDN96, D-Star, Auto, FreeDV (<a href="#digital">chapter 16</a>)</td></tr>
+ <tr><td>Data</td><td>FT8, FT4, JT65, JT9, WSPR, JS8, PSK31, RTTY, APRS (<a href="#data">chapter 17</a>)</td></tr>
+</table></div>
+<p><span class="ui">Auto sideband</span> picks LSB below 10 MHz and USB above (and USB on 60 m) as you tune, so you never have to think about it on HF.</p>
+</div>
+<img class="shot" src="img/manual/side.jpg" alt="The left control panel">
+</div>
+
+<h3>Filter</h3>
+<p>The filter sets how wide a slice you listen to. Tap a preset (each mode has its own), drag the <span class="ui">Low</span> and <span class="ui">High</span> sliders, or drag the edges of the shaded passband on the spectrum. Narrower cuts noise and neighbours; too narrow and voices sound muffled. Typical: 12.5 kHz for NFM, 2.4–2.8 kHz for SSB, 500 Hz for CW.</p>
+
+<h3>AGC and squelch</h3>
+<ul>
+ <li><b>AGC</b> (automatic gain control) evens out loud and quiet signals. <span class="ui">Fast</span> suits CW and data, <span class="ui">Med</span> voice, <span class="ui">Slow</span> SSB and AM. <span class="ui">Off</span> gives you the raw level.</li>
+ <li><b>Squelch</b> mutes the hiss between transmissions. Slide it up until the noise just goes quiet. <span class="ui">Auto squelch</span> sets it a little above the noise for you and follows it. When a signal opens the squelch, the OPEN badge lights up.</li>
+</ul>
+
+<h3>Noise and DSP</h3>
+<ul>
+ <li><span class="ui">Noise reduction</span> takes hiss out of voice. Raise <span class="ui">NR level</span> carefully: too much sounds watery.</li>
+ <li><span class="ui">Auto notch</span> removes steady whistles (carriers) on SSB. The <span class="ui">Notch</span> slider sets a manual notch frequency.</li>
+ <li><span class="ui">Noise blanker</span> cuts clicks and pops from engines, fences and electrical gear. Lower <span class="ui">NB level</span> blanks more.</li>
+ <li><span class="ui">Tone filter</span> removes the low CTCSS (PL) tone that some repeaters send. The tone badge shows the tone it found, for example PL 107.2.</li>
+ <li><span class="ui">De-emphasis</span> is the standard FM treble correction. Leave it on for voice FM.</li>
+</ul>
+
+<h3>Audio</h3>
+<p><span class="ui">Volume</span>, <span class="ui">Mute</span>, <span class="ui">● Record audio</span> and <span class="ui">Record screen</span>. Each device has its own audio, so the radio can play in the kitchen and the shack at once. See <a href="#recording">Recording</a>.</p>
+</section>
+
+<!-- ============================================================ 10 -->
+<section class="ch" id="scope">
+<h2><span class="n">10</span>Spectrum and waterfall</h2>
+<img class="shot" src="img/manual/scope.jpg" alt="Spectrum and waterfall">
+<p class="cap">Spectrum on top, waterfall below. The green triangles mark detected signals; the gold line is your receiver.</p>
+<p>The <b>spectrum</b> shows signal strength across the band right now. The <b>waterfall</b> shows the same thing over time, scrolling down: bright lines are signals, so you can see who talked a few seconds ago, and steady carriers, data bursts and FM voice all look different.</p>
+<div class="tw"><table>
+ <tr><th>Control</th><th>What it does</th></tr>
+ <tr><td><span class="ui">2D</span> <span class="ui">3D</span> <span class="ui">WF</span></td><td>Spectrum and waterfall, a 3D landscape, or waterfall only</td></tr>
+ <tr><td>Palette</td><td>Waterfall colours (Warden is the Signal Warden gold-on-navy)</td></tr>
+ <tr><td><span class="ui">−</span> <span class="ui">Span</span> <span class="ui">+</span></td><td>Zoom out, show the full span, zoom in. Also <kbd>Ctrl</kbd>+wheel, <kbd>+</kbd> and <kbd>-</kbd>, or pinch</td></tr>
+ <tr><td>Drag</td><td>Pan when zoomed in. <kbd>Shift</kbd>+wheel pans too</td></tr>
+ <tr><td><span class="ui">Peak</span> / <span class="ui">Avg</span></td><td>Peak-hold and average traces</td></tr>
+ <tr><td><span class="ui">Signals</span></td><td>Markers on detected signals, with names from your memories and the Finder</td></tr>
+ <tr><td><span class="ui">Auto range</span>, Floor, Range</td><td>Contrast. Auto range sets it for you; turn it off to set the floor and range yourself</td></tr>
+</table></div>
+<p>The line under the radio head shows the band you're in and its use, for example <span class="ui">2m · NFM · 12.5 kHz filter · step 12.5 kHz</span>.</p>
+</section>
+
+<!-- ============================================================ 11 -->
+<section class="ch" id="receivers">
+<h2><span class="n">11</span>Several receivers at once</h2>
+<p>One radio can feed several receivers, as long as they are inside the slice the radio sees. Click <span class="ui">+ Add receiver</span> in the Receivers card. Each receiver has its own frequency, mode, filter and squelch.</p>
+<ul>
+ <li>Click a receiver to control it. The 🔊 button turns its sound on or off on this device.</li>
+ <li>Every device on your network can add its own receivers. Other people's show "other device".</li>
+ <li>Example: listen to two repeaters and the weather channel at once, or decode FT8 while you listen to SSB nearby.</li>
+</ul>
+<div class="box tip"><span class="lbl">How many?</span><p>A Pi 5 handles several receivers easily at 2–3 MSPS. Digital-voice and data receivers use more processor time than plain FM.</p></div>
+</section>
+
+<!-- ============================================================ 12 -->
+<section class="ch" id="finder">
+<h2><span class="n">12</span>Frequency Finder</h2>
+<img class="shot" src="img/manual/finder.jpg" alt="The Frequency Finder with a map">
+<p>The Finder answers "what can I listen to around here?" It searches around your location and lists channels you can tune with one tap.</p>
+<h3>Set your location</h3>
+<p>Type <span class="ui">Latitude, longitude or grid square</span> (for example <code>39.0458, -76.6413</code> or <code>FM19</code>) and press <span class="ui">Save</span>, or press <span class="ui">Tap map</span> and tap where you are. A USB GPS also works (<span class="ui">Settings → Location &amp; GPS</span>). <span class="ui">This device</span> uses your browser's location, but browsers only allow that on secure (https) pages, so on your home network it may not appear.</p>
+<h3>Choose sources</h3>
+<ul>
+ <li><span class="ui">Ham repeaters</span> and <span class="ui">GMRS repeaters</span> from RepeaterBook.</li>
+ <li><span class="ui">Public safety</span> from RadioReference: fire dispatch, EMS, law, interop and more for the counties around you.</li>
+ <li><span class="ui">Reference channels</span> are built in: time stations, FT8 and calling frequencies, weather, marine, aviation and more. These work with no account.</li>
+</ul>
+<p>A ⚠ on a source means it needs an account key (below). Use the <span class="ui">Radius</span> slider to search wider, and the category and mode chips or the search box to narrow the list.</p>
+<img class="shot" src="img/manual/finder-list.jpg" alt="Finder results list">
+<p class="cap">Each result has ▶ tune, ★ save to Memories and + add to the scan list. <span class="ui">Scan these</span> sends the whole list to the scanner.</p>
+<h3>Adding your RepeaterBook and RadioReference keys</h3>
+<ol class="steps">
+ <li><b>On the receiver's own Settings page</b>, open <span class="ui">Settings → Data sources</span>.</li>
+ <li><b>RepeaterBook:</b> paste your API token and a contact email (RepeaterBook requires one).</li>
+ <li><b>RadioReference:</b> enter your Premium username, password and an <b>application key</b>. Request the key with the <span class="ui">Request a RadioReference app key</span> link.</li>
+ <li>Press <span class="ui">Save keys</span>. A ✓ shows which are saved.</li>
+</ol>
+<div class="box stop"><span class="lbl">Keep your keys private</span><p>Type keys only into Signal Search's own Settings page. They are stored only on the receiver and are never sent back to any browser: the boxes stay empty after saving. Never paste them into chats, emails or forum posts. To change one, type the new value; leave a box blank to keep what's saved.</p></div>
+<p>Repeater data courtesy of RepeaterBook.com. Signal Search keeps RepeaterBook results in memory only; channels you save with ★ go into your own Memories.</p>
+</section>
+
+<!-- ============================================================ 13 -->
+<section class="ch" id="memories">
+<h2><span class="n">13</span>Memories and the scanner</h2>
+<h3>Memories</h3>
+<p>Memories are your saved channels. They live on the receiver, so every device sees the same list.</p>
+<ul>
+ <li>Save the current frequency: open <span class="ui">Memories</span>, type a name and press <span class="ui">Save</span>. Or press ★ on any Finder result.</li>
+ <li>Tap a memory to tune it (with its mode). ✕ deletes it.</li>
+ <li><span class="ui">Export CSV</span> downloads the list for a spreadsheet or to keep as a backup.</li>
+ <li><span class="ui">Scan all memories</span> loads them all into the scanner.</li>
+</ul>
+<h3>Scanner</h3>
+<p>The scanner steps through a list of channels on the selected receiver and stops on anything that opens the squelch, just like a handheld scanner.</p>
+<ol class="steps">
+ <li><b>Fill the scan list:</b> + in the Finder, <span class="ui">Scan these</span>, <span class="ui">Scan all memories</span>, or <span class="ui">+ Current frequency</span>.</li>
+ <li><b>Set the squelch</b> so the noise is quiet (if squelch is fully open, Auto squelch is switched on for you).</li>
+ <li><b>Set</b> <span class="ui">Dwell per channel</span> (how long it listens to each) and <span class="ui">Hold after signal ends</span> (how long it waits for a reply before moving on).</li>
+ <li><b>Press</b> <span class="ui">▶ Scan on receiver 1</span>. <span class="ui">■ Stop scanning</span> stops it.</li>
+</ol>
+</section>
+
+<!-- ============================================================ 14 -->
+<section class="ch" id="search">
+<h2><span class="n">14</span>Band search</h2>
+<img class="shot" src="img/manual/band-sweep.jpg" alt="Band sweep panorama of the 40 m band">
+<h3>Band sweep</h3>
+<p>A sweep steps the radio across a band wider than it can see at once, and builds a single panorama of where the activity is. Pick a preset (<span class="ui">All HF</span>, a ham band, <span class="ui">Air</span>, <span class="ui">Marine</span>, <span class="ui">70cm</span>…) or type <span class="ui">From</span> and <span class="ui">To</span>, then press <span class="ui">▶ Sweep</span>. Your receivers pause while it runs, and the radio goes back where it was when it's done. Tap the panorama or a signal in the list to tune it.</p>
+<h3>Search scan</h3>
+<p>The classic scanner search: it steps one receiver through a range, one step at a time, and stops on anything that opens the squelch. Set the range (or <span class="ui">Use current band</span>), the <span class="ui">Step</span>, <span class="ui">Mode</span>, dwell and hold, then <span class="ui">▶ Search on receiver</span>. It works on HF in SSB, AM or CW just as well as on VHF/UHF FM.</p>
+</section>
+
+<!-- ============================================================ 15 -->
+<section class="ch" id="sw">
+<h2><span class="n">15</span>Shortwave and HF</h2>
+<p>HF (3–30 MHz) is where signals travel around the world: shortwave broadcasters, ham radio, aviation and marine weather, and time stations.</p>
+<h3>HF on the NESDR SMArt v5 and other RTL-SDRs</h3>
+<p>Below 24 MHz, Signal Search switches the radio to <b>direct sampling</b> automatically, and back to normal above. The S-meter and spectrum keep working; the tuner gain slider has little effect in this mode, so set the level with a good antenna instead.</p>
+<ul>
+ <li>Use an outdoor long wire with a 9:1 balun. The telescopic antennas hear almost nothing on HF.</li>
+ <li>Strong AM broadcast stations can overload the radio. An AM broadcast-band filter helps a lot.</li>
+ <li>You may see a few "images": signals from another part of HF appearing where they don't belong. A 30 MHz low-pass filter reduces them.</li>
+ <li>The RTL-SDR Blog V4 has its own HF upconverter and doesn't use direct sampling. The SMArt XTR can't receive HF.</li>
+</ul>
+<h3>When to listen</h3>
+<p>Lower bands (49 m, 40 m, 80 m) are best at night; higher bands (19 m, 20 m, 15 m) during the day. WWV on <span class="freq">5.000</span>, <span class="freq">10.000</span> and <span class="freq">15.000</span> MHz is a good test that your HF setup works.</p>
+<h3>SW Sched: what's on the air now</h3>
+<p>The <span class="ui">SW Sched</span> panel lists shortwave broadcasts on the air right now inside the slice the radio sees, from the free EiBi schedule. Press <span class="ui">Download latest schedule</span> once (this needs internet), then tap any station to tune it in AM. <span class="ui">Show all HF on air now</span> lists every band.</p>
+</section>
+
+<!-- ============================================================ 16 -->
+<section class="ch" id="digital">
+<h2><span class="n">16</span>Digital voice</h2>
+<p>Choose the mode under <span class="ui">Mode → Digital voice</span>. If you're not sure what a signal is, choose <span class="ui">Auto</span> and Signal Search will work it out. The Digital card shows the talkgroup, radio ID, colour code or NAC and a log of calls.</p>
+<div class="tw"><table>
+ <tr><th>Mode</th><th>Where you'll find it</th></tr>
+ <tr><td>DMR</td><td>Ham DMR repeaters, businesses, some public safety, hospitals and schools</td></tr>
+ <tr><td>P25</td><td>Many US public-safety systems (Phase 1 conventional)</td></tr>
+ <tr><td>YSF</td><td>Yaesu System Fusion ham repeaters</td></tr>
+ <tr><td>NXDN48 / NXDN96</td><td>Kenwood NEXEDGE and Icom IDAS business and utility systems (try 48 first)</td></tr>
+ <tr><td>D-Star</td><td>Icom D-STAR ham repeaters</td></tr>
+ <tr><td>FreeDV</td><td>Ham HF digital voice; pick the FreeDV mode from the list (Linux only)</td></tr>
+</table></div>
+<p>Only unencrypted voice is played. Encrypted calls show as ENC and stay silent. Turn on <span class="ui">Save each digital call as a WAV</span> in Settings to keep every call as its own recording.</p>
+<div class="box tip"><span class="lbl">Getting clean decodes</span><p>Digital modes need a strong, clean signal and an accurate frequency. Tune right onto the signal, use a filter of 12.5 kHz, and set the PPM correction (Device card) if the signal sits a little off-centre. Trunked systems that hop between frequencies aren't followed yet.</p></div>
+</section>
+
+<!-- ============================================================ 17 -->
+<section class="ch" id="data">
+<h2><span class="n">17</span>Data modes</h2>
+<p>Open the <span class="ui">Data</span> panel. Its tabs are <span class="ui">APRS</span>, <span class="ui">Aircraft</span>, <span class="ui">Ships</span>, <span class="ui">SATCOM</span>, <span class="ui">FT8 · WSPR · JS8</span> and <span class="ui">PSK31 · RTTY</span>. Each tab has buttons for the usual frequencies, so you don't have to remember them.</p>
+<h3>APRS</h3>
+<img class="shot" src="img/manual/aprs.jpg" alt="APRS stations on a map">
+<p>APRS is ham radio's position and messaging network: cars, hikers, weather stations and digipeaters report on one channel (<span class="freq">144.390</span> MHz in North America). Press <span class="ui">Listen on 144.390</span>, and stations appear on the map with their icons, tracks and weather. The lists below show stations, messages and the raw packet log.</p>
+<p><span class="ui">Internet (APRS-IS)</span> also shows stations heard by internet gateways near you. It's receive-only and needs your location set.</p>
+<h3>FT8, FT4, JT65, JT9, WSPR and JS8</h3>
+<img class="shot" src="img/manual/ft8.jpg" alt="FT8 decodes on a world map">
+<p>These are the weak-signal modes hams use to make contacts around the world on very little power. Choose the mode, then a band button (for example FT8 20 m, <span class="freq">14.074</span> MHz USB). Decodes arrive at the end of each time slot (15 s for FT8, 7.5 s for FT4, 1 minute for JT65/JT9, 2 minutes for WSPR) and every station with a grid square goes on the map.</p>
+<div class="box warn"><span class="lbl">The clock matters</span><p>These modes need the receiver's clock right to within about one second. The Linux installer turns on network time; if decodes never appear, check the clock (<code>timedatectl</code>).</p></div>
+<h3>PSK31 and RTTY</h3>
+<p>Choose the mode and a band button, then click right on a signal in the waterfall. For PSK31 that's the single thin trace; for RTTY, click halfway between its two tones. The text appears as it's received, and small tuning errors are followed automatically.</p>
+</section>
+
+<!-- ============================================================ 18 -->
+<section class="ch" id="airsea">
+<h2><span class="n">18</span>Aircraft and ships</h2>
+<p>These monitors <b>take over the radio</b>: it retunes to that band until you press <span class="ui">Stop, give the radio back</span>. A banner shows which monitor has the radio; <span class="ui">Show</span> opens it and <span class="ui">Stop</span> ends it. Your receivers come back where they were.</p>
+<img class="shot" src="img/manual/aircraft.jpg" alt="ADS-B aircraft on a live map">
+<div class="tw"><table>
+ <tr><th>Button</th><th>What you get</th><th>Frequency</th><th>Antenna tip</th></tr>
+ <tr><td><span class="ui">ADS-B 1090</span></td><td>Aircraft on a live map with flight, altitude, speed and track</td><td>1090 MHz</td><td>Short antenna, about 6.5 cm, as high as possible</td></tr>
+ <tr><td><span class="ui">ACARS</span></td><td>Text messages between airliners and their companies. Choose your region</td><td>129–137 MHz (131.550 in North America)</td><td>Airband length, about 55 cm</td></tr>
+ <tr><td><span class="ui">VDL2</span></td><td>The newer, faster digital version of ACARS</td><td>136.x MHz</td><td>Airband length</td></tr>
+ <tr><td><span class="ui">HFDL (HF)</span></td><td>ACARS over HF from aircraft over the oceans. Choose a band</td><td>2.9–22 MHz</td><td>HF long wire (v5 direct sampling)</td></tr>
+ <tr><td>AIS (Ships tab)</td><td>Ships and navigation aids on a map, with names, course and destination</td><td>161.975 / 162.025 MHz</td><td>About 44 cm</td></tr>
+</table></div>
+<img class="shot" src="img/manual/ships.jpg" alt="AIS ships on a map">
+<p class="cap">AIS works best near water: ships report every few seconds to a few minutes.</p>
+</section>
+
+<!-- ============================================================ 19 -->
+<section class="ch" id="satcom">
+<h2><span class="n">19</span>SATCOM</h2>
+<img class="shot" src="img/manual/satcom.jpg" alt="Iridium satellites on a map and SATCOM messages">
+<p>The SATCOM tab decodes signals from communications satellites in the L-band (1.5–1.6 GHz). Like the aircraft monitors, it takes over the radio until you press Stop. It needs the Linux version with the SATCOM decoders installed.</p>
+<div class="tw"><table>
+ <tr><th>Button</th><th>What you get</th></tr>
+ <tr><td><span class="ui">Inmarsat STD-C</span></td><td>Maritime safety broadcasts: navigation warnings, weather and search-and-rescue notices for ships (EGC)</td></tr>
+ <tr><td><span class="ui">Inmarsat Aero</span></td><td>ACARS messages from aircraft over satellite. Choose the channel rate (600 bps is most common)</td></tr>
+ <tr><td><span class="ui">Iridium</span></td><td>Iridium satellites and their beams on a map, ring alerts, pager messages and ACARS over Iridium</td></tr>
+</table></div>
+<h3>What you need</h3>
+<ul>
+ <li><b>An L-band patch antenna with an LNA</b> for 1.5–1.6 GHz. Plain telescopic antennas won't hear these satellites.</li>
+ <li><b>Power for the LNA.</b> The NESDR SMArt v5 and XTR have no bias tee, so use a bias-tee injector between the radio and the antenna, or an LNA with its own power.</li>
+ <li><b>Inmarsat:</b> point the patch at the Inmarsat satellite for your region (a satellite-finder app shows where), with a clear view of that part of the sky. Then click the STD-C or Aero carrier you want on the waterfall; the decoder follows your receiver.</li>
+ <li><b>Iridium:</b> point the patch straight up with as much open sky as possible. Satellites pass overhead every few minutes.</li>
+</ul>
+</section>
+
+<!-- ============================================================ 20 -->
+<section class="ch" id="recording">
+<h2><span class="n">20</span>Recording</h2>
+<ul>
+ <li><span class="ui">● Record audio</span> (Audio card) records the selected receiver to a file on the receiver.</li>
+ <li><span class="ui">Record screen</span> makes a video of the spectrum and waterfall with the sound, branded with the Signal Warden badge, and downloads it to your device.</li>
+ <li><span class="ui">● Record wideband IQ</span> (Recordings panel, or <span class="ui">● IQ rec</span> in the Device card) records everything the radio sees. You can play it back later as if it were live with <span class="ui">▶ Source</span>, and tune around inside it. IQ files are big: the panel shows how much per second.</li>
+ <li>Per-call digital recordings: see <a href="#digital">Digital voice</a>.</li>
+</ul>
+<p>The <span class="ui">Recordings</span> panel lists everything, with a player, ⤓ to download and ✕ to delete.</p>
+</section>
+
+<!-- ============================================================ 21 -->
+<section class="ch" id="settings">
+<h2><span class="n">21</span>Settings and the Device card</h2>
+<img class="shot" src="img/manual/settings.jpg" alt="The Settings panel">
+<div class="tw"><table>
+ <tr><th>Section</th><th>What's there</th></tr>
+ <tr><td>Receiver hardware</td><td>Choose the radio, sample rate and, for network radios, the address. <span class="ui">Rescan</span> looks for radios again. rtl_tcp, KiwiSDR and SoapyRemote are only for radios on another computer.</td></tr>
+ <tr><td>Data sources</td><td>RepeaterBook and RadioReference keys (<a href="#finder">chapter 12</a>).</td></tr>
+ <tr><td>Location &amp; GPS</td><td>A USB GPS through gpsd, and your callsign.</td></tr>
+ <tr><td>Digital voice decoders</td><td>Shows whether DSD-FME and FreeDV are installed, and the per-call recording switch.</td></tr>
+ <tr><td>Network &amp; integration</td><td>The address to open on other devices, rig control (rigctl) for logging programs, the version, and links.</td></tr>
+</table></div>
+<h3>The Device card</h3>
+<ul>
+ <li><b>Gain</b> sliders: for an RTL-SDR start at 30–40 dB. If you see lots of signals that move when you change the gain, it's too high.</li>
+ <li><span class="ui">Hardware AGC</span> lets the radio set its own gain. Manual gain usually works better.</li>
+ <li><span class="ui">DC removal</span> removes the spike in the middle of the spectrum that some radios show.</li>
+ <li><b>PPM</b> corrects the radio's frequency error. The Nooelec radios have a 0.5 PPM TCXO, so leave it at 0. For other radios, tune a known signal (a weather station or WWV) and adjust until it sits on frequency.</li>
+ <li>Radio-specific settings, such as the bias tee on radios that have one. Signal Search manages direct sampling for you below 24 MHz.</li>
+</ul>
+<h3>Rig control</h3>
+<p>Logging and digital-mode programs can follow and tune Signal Search with Hamlib model 2 (NET rigctl) on TCP port 4532 of the receiver.</p>
+</section>
+
+<!-- ============================================================ 22 -->
+<section class="ch" id="phones">
+<h2><span class="n">22</span>Phones, tablets and your network</h2>
+<p>Open <code>http://receiver-address:8073/</code> on any device on your home network. <span class="ui">Settings → Network &amp; integration</span> shows the exact address. Several people can listen at once, each on their own receivers.</p>
+<div class="box stop"><span class="lbl">Keep it on your home network</span><p>Signal Search has <b>no login</b>, by design, because it's meant for your own network. <b>Never forward port 8073 (or 4532) on your router to the internet.</b> If you want to listen away from home, use a private VPN such as Tailscale or WireGuard, which puts your phone "inside" your home network safely.</p></div>
+<p>Signal Search keeps working with no internet: the whole interface comes from the receiver. Only the maps, the Finder's online sources, APRS-IS and the shortwave schedule download need internet.</p>
+<div class="box tip"><span class="lbl">Give the Pi a fixed address</span><p>In your router's settings, reserve the Pi's IP address (often called a DHCP reservation) so the address you bookmark never changes.</p></div>
+</section>
+
+<!-- ============================================================ 23 -->
+<section class="ch" id="update">
+<h2><span class="n">23</span>Updating</h2>
+<h3>Raspberry Pi and Linux</h3>
+<pre>cd ~/signal-search
+git pull
+./install.sh       <span class="c"># safe to run again; it only rebuilds what changed and restarts Signal Search</span></pre>
+<p>Your settings, keys, memories and recordings are kept. Reload the page in your browser afterwards.</p>
+<h3>Windows</h3>
+<p>Download the new release zip, extract it and run the installer again. Your settings, memories and recordings are kept.</p>
+<p>Check which version you're running in <span class="ui">Settings → Network &amp; integration → Version</span>.</p>
+</section>
+
+<!-- ============================================================ 24 -->
+<section class="ch" id="trouble">
+<h2><span class="n">24</span>Troubleshooting</h2>
+<h3>"No radio found" in Settings</h3>
+<ol>
+ <li>Check the radio is plugged in. On the receiver, <code>lsusb</code> should list it (an RTL-SDR shows up as "Realtek RTL2838").</li>
+ <li><b>Reboot once after installing.</b> This frees RTL-SDRs from the TV driver and applies USB permissions.</li>
+ <li>Run <code>SoapySDRUtil --find</code>. If it doesn't list the radio, the driver is missing; run <code>./install.sh</code> again.</li>
+ <li>Run <code>rtl_test -t</code> (RTL-SDR). "usb_claim_interface error" means something else has the radio: reboot, or stop the other program. "Access denied" means a permissions problem: log out and back in, or reboot.</li>
+ <li>On Windows, the radio needs the WinUSB driver from Zadig (<a href="#install-win">chapter 5</a>).</li>
+</ol>
+<h3>The radio is busy</h3>
+<p>Only one program can use a radio at a time. Stop the other program (another SDR app, a repeater monitor), then <code>sudo systemctl restart signal-search</code>. Inside Signal Search, an aircraft, ship or SATCOM monitor holds the radio until you press <span class="ui">Stop</span> in its banner.</p>
+<h3>I can't open the page</h3>
+<ul>
+ <li>Check the address and port: <code>http://pi-address:8073/</code> (not https).</li>
+ <li>On the Pi, check the service: <code>systemctl status signal-search</code>. The log: <code>journalctl -u signal-search -n 50</code>.</li>
+ <li>Is the device on the same network? Guest Wi-Fi networks often block this.</li>
+ <li>On Windows, allow the firewall rule for Private networks.</li>
+</ul>
+<h3>No sound</h3>
+<ul>
+ <li>Did you tap <span class="ui">Start receiving</span>? Check the speaker button in the top bar, <span class="ui">Mute</span>, the 🔊 on the receiver, the volume and the squelch.</li>
+ <li>On iPhone, the ring/silent switch can mute web audio.</li>
+</ul>
+<h3>Lots of false signals, or everything is noise</h3>
+<ul>
+ <li>Lower the gain. Strong nearby stations (FM broadcast, pagers) can overload an RTL-SDR.</li>
+ <li>Move the antenna away from computers, chargers and LED lights, and use a USB extension cable.</li>
+ <li>On HF, use an outdoor antenna (<a href="#sw">chapter 15</a>).</li>
+</ul>
+<h3>Digital voice or data won't decode</h3>
+<ul>
+ <li>Is the decoder installed? <span class="ui">Settings → Digital voice decoders</span> and the notes in the Data panel tell you.</li>
+ <li>Tune exactly onto the signal and check PPM. For FT8 and friends, check the clock.</li>
+ <li>Encrypted voice will never play.</li>
+</ul>
+<h3>Harmless messages</h3>
+<p>ALSA, JACK or UHD messages in the terminal come from extra driver modules and can be ignored.</p>
+</section>
+
+<!-- ============================================================ 25 -->
+<section class="ch" id="legal">
+<h2><span class="n">25</span>Listening responsibly</h2>
+<p>Signal Search only receives; it never transmits. Even so, the rules about what you may listen to, and what you may do with it, differ from country to country and state to state. Check the laws where you live. Some common rules in the United States:</p>
+<ul>
+ <li>Listening to most unencrypted radio traffic is legal, but you generally may not share or use what you hear in non-public communications, such as dispatch details, for your own benefit.</li>
+ <li>Cell-phone frequencies and deliberately breaking encryption are off-limits. Signal Search never plays encrypted voice.</li>
+ <li>Some states restrict scanners in vehicles. Check before you take a receiver on the road.</li>
+ <li>Don't interfere with emergency services. If you hear an emergency, call 911; don't go to the scene.</li>
+</ul>
+<p>This is general information, not legal advice.</p>
+</section>
+
+<!-- ============================================================ 26 -->
+<section class="ch" id="glossary">
+<h2><span class="n">26</span>Glossary</h2>
+<dl class="gl">
+ <dt>SDR</dt><dd>Software-defined radio: a radio that sends raw samples to a computer, which does the tuning and decoding in software.</dd>
+ <dt>RTL-SDR</dt><dd>Low-cost SDRs built on the Realtek RTL2832U chip, originally made for USB TV sticks. The Nooelec NESDR radios are RTL-SDRs.</dd>
+ <dt>Tuner (R820T2, E4000)</dt><dd>The chip that picks the band. It decides the radio's frequency range.</dd>
+ <dt>Direct sampling</dt><dd>Feeding the antenna straight into the RTL2832U's converter, bypassing the tuner. It's how RTL-SDRs receive HF.</dd>
+ <dt>TCXO / PPM</dt><dd>A temperature-compensated oscillator keeps the radio on frequency. PPM (parts per million) is the frequency error.</dd>
+ <dt>Sample rate (MSPS)</dt><dd>Millions of samples per second. Roughly the width of spectrum the radio sees at once.</dd>
+ <dt>Span</dt><dd>The width of spectrum shown on the screen.</dd>
+ <dt>VFO / receiver</dt><dd>One tuned channel inside the radio's span. Signal Search can run several.</dd>
+ <dt>Squelch</dt><dd>Mutes the audio until a signal is strong enough.</dd>
+ <dt>CTCSS / PL tone</dt><dd>A low tone some repeaters need to open. Shown as PL in the badge.</dd>
+ <dt>Bias tee</dt><dd>Sends DC power up the antenna cable to power an amplifier at the antenna.</dd>
+ <dt>LNA</dt><dd>Low-noise amplifier, placed at the antenna to boost weak signals before the cable loses them.</dd>
+ <dt>Balun</dt><dd>A transformer that matches an antenna to the coax cable, such as 9:1 for a long wire.</dd>
+ <dt>HF / VHF / UHF</dt><dd>3–30 MHz / 30–300 MHz / 300–3000 MHz. L-band is 1–2 GHz.</dd>
+ <dt>Grid square</dt><dd>The Maidenhead locator hams use for location, such as FM19.</dd>
+ <dt>ADS-B, ACARS, VDL2, HFDL</dt><dd>Aircraft position reports, and three ways aircraft send text messages (VHF, digital VHF and HF).</dd>
+ <dt>AIS</dt><dd>Automatic Identification System: ships broadcasting their position and details.</dd>
+ <dt>APRS</dt><dd>Automatic Packet Reporting System: ham position, weather and messaging.</dd>
+ <dt>EGC</dt><dd>Enhanced Group Call: Inmarsat's broadcast safety messages to ships.</dd>
+</dl>
+</section>
+
+<footer>
+ <p>Signal Search is free, open-source software (GPL-3.0) by KB3LZV, part of the Signal Warden project. Source code and issues: <a href="https://github.com/KB3LZV/signal-search">github.com/KB3LZV/signal-search</a> · <a href="https://kb3lzv.us">kb3lzv.us</a></p>
+ <p>Repeater data courtesy of RepeaterBook.com. Public-safety data from RadioReference.com. Maps © OpenStreetMap contributors. Built on SoapySDR, DSD-FME, codec2, Dire Wolf, WSJT-X, readsb, dumpvdl2, dumphfdl, SatDump, gr-iridium and Leaflet. Nooelec and NESDR are trademarks of Nooelec Inc.; product links go to Amazon, and Signal Search has no affiliation with either.</p>
+</footer>
+</main>
+</div>
+<script>
+// highlight the current chapter in the contents
+(() => {
+  const links = [...document.querySelectorAll('#toc a')], map = new Map(links.map(a => [a.getAttribute('href').slice(1), a]));
+  const io = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { links.forEach(a => a.classList.remove('on')); map.get(e.target.id)?.classList.add('on'); } },
+    { rootMargin: '-20% 0px -70% 0px' });
+  document.querySelectorAll('section.ch').forEach(s => io.observe(s));
+})();
+</script>
+</body>
+</html>

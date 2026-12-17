@@ -42,6 +42,10 @@ async def run(port):
             check("web UI served", r.status == 200 and "SIGNAL SEARCH" in html)
         async with s.get(base + "/static/js/app.js") as r:
             check("static JS served", r.status == 200)
+        async with s.get(base + "/manual/") as r:
+            man = await r.text()
+        async with s.get(base + "/manual/img/manual/main.jpg") as r2:
+            check("user manual served", r.status == 200 and "User Manual" in man and r2.status == 200)
         async with s.get(base + "/api/devices") as r:
             dev = await r.json()
             check("device list", True, f"soapy={dev['soapy']} devices={len(dev['devices'])} decoders={dev['decoders']}")

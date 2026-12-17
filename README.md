@@ -7,6 +7,9 @@ Use it on the computer it runs on, or from any phone, tablet or computer on your
 
 <p align="center"><img src="docs/img/screenshot-desktop.png" alt="Signal Search on a desktop browser"></p>
 
+<p align="center"><b>📖 <a href="docs/Signal-Search-Manual.pdf">User manual (PDF)</a></b> · also built into the app at <code>http://&lt;receiver&gt;:8073/manual/</code> and on the project page as <code>docs/manual.html</code>.<br>
+New to SDR? The manual takes you from choosing a radio to decoding aircraft, ships and satellites.</p>
+
 ---
 
 ## What it does
@@ -56,7 +59,7 @@ Use it on the computer it runs on, or from any phone, tablet or computer on your
 | Radio | How | Notes |
 |---|---|---|
 | SDRplay RSP1A / RSP1B / RSPdx / RSPduo | SoapySDRPlay3 + SDRplay API | 1 kHz – 2 GHz, HF without an upconverter. The API needs a licence click-through, see below. **Linux / Pi only for now** |
-| RTL-SDR v3 / v4, Nooelec | SoapyRTLSDR | V4 needs `./install.sh --rtl-v4`. HF via direct sampling (Device panel) |
+| RTL-SDR v3 / v4, Nooelec | SoapyRTLSDR | V4 needs `./install.sh --rtl-v4`. HF: the V4 has a built-in upconverter; the v3 and NESDR SMArt v5 switch to direct sampling by themselves below 24 MHz |
 | Airspy R2 / Mini / HF+ | SoapyAirspy / SoapyAirspyHF | |
 | HackRF One | SoapyHackRF | |
 | SoapyRemote server | SoapyRemote | any Soapy radio on another machine |
