@@ -16,6 +16,7 @@ jobs:
       - run: pip install numpy scipy aiohttp websocket-client
       - run: python tests/test_dsp.py
       - run: python tests/smoke_server.py
+      - run: python tests/test_datamodes.py
 
   installer:
     # The full Linux installer (with the DSD-FME + FreeDV builds) and real decoder tests
@@ -56,6 +57,10 @@ jobs:
         run: python3 tests/test_decoders.py
       - name: End-to-end smoke test
         run: python3 tests/smoke_server.py
+      - name: Data-mode tests (real APRS packets via Dire Wolf, FT8 through the receiver, JT65, WSPR, PSK31, RTTY)
+        env:
+          REQUIRE_DATAMODE_TOOLS: "1"
+        run: python3 tests/test_datamodes.py
 
   linux-armhf-32bit:
     # 32-bit ARM Debian 13, like older Raspberry Pi OS (armhf) installs, run under QEMU
@@ -100,6 +105,7 @@ jobs:
           SoapySDRUtil --info
           python tests\test_dsp.py || exit /b 1
           python tests\smoke_server.py || exit /b 1
+          python tests\test_datamodes.py || exit /b 1
       - name: The desktop launcher starts the server
         shell: powershell
         run: |

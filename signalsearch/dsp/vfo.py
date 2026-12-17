@@ -29,7 +29,19 @@ MODES = {
     "DSTAR": dict(lo=-6250, hi=6250, rate=12000, if_min=24000, agc="off", digital="dsd"),
     "DIGAUTO": dict(lo=-6250, hi=6250, rate=12000, if_min=24000, agc="off", digital="dsd"),
     "FREEDV": dict(lo=100, hi=3000, rate=12000, if_min=8000, agc="off", digital="freedv"),
+    # data modes
+    "APRS":  dict(lo=-6250, hi=6250, rate=12000, if_min=24000, agc="off", digital="aprs"),
+    "FT8":   dict(lo=50, hi=3150, rate=12000, if_min=8000, agc="slow", digital="wsjt"),
+    "FT4":   dict(lo=50, hi=3150, rate=12000, if_min=8000, agc="slow", digital="wsjt"),
+    "JT65":  dict(lo=50, hi=3150, rate=12000, if_min=8000, agc="slow", digital="wsjt"),
+    "JT9":   dict(lo=50, hi=3150, rate=12000, if_min=8000, agc="slow", digital="wsjt"),
+    "WSPR":  dict(lo=1300, hi=1700, rate=12000, if_min=8000, agc="slow", digital="wsjt"),
+    "JS8":   dict(lo=50, hi=3150, rate=12000, if_min=8000, agc="slow", digital="wsjt"),
+    "PSK31": dict(lo=-150, hi=150, rate=12000, if_min=4000, agc="slow", digital="text"),
+    "RTTY":  dict(lo=-200, hi=200, rate=12000, if_min=4000, agc="slow", digital="text"),
 }
+DATA_KINDS = ("aprs", "wsjt", "text")
+TEXT_TONE = 1000.0      # PSK31 / RTTY are played back centred on this audio pitch
 CW_PITCH = 700.0
 
 
@@ -59,6 +71,8 @@ class VFO:
         self.volume = 1.0
         self.muted = False
         self.freedv_mode = "700D"
+        self.rtty_baud, self.rtty_shift, self.rtty_reverse = 45.45, 170.0, False
+        self._feed_rms = 0.0
         self.recording = None
         self.decoder = None
         self.level_db = -150.0
@@ -80,7 +94,8 @@ class VFO:
                     squelch_auto=self.squelch_auto, nr=self.nr, nr_strength=self.nr_strength,
                     autonotch=self.autonotch, notch_hz=self.notch_hz, deemph=self.deemph,
                     ctcss_filter=self.ctcss_filter, volume=self.volume, muted=self.muted,
-                    freedv_mode=self.freedv_mode, recording=bool(self.recording),
+                    freedv_mode=self.freedv_mode, rtty_baud=self.rtty_baud, rtty_shift=self.rtty_shift,
+                    rtty_reverse=self.rtty_reverse, recording=bool(self.recording),
                     audio_rate=self.audio_rate)
 
     def update(self, **kw):
@@ -97,6 +112,15 @@ class VFO:
                     rebuild = True
             if "freq" in kw:
                 self.freq = float(kw["freq"])
+                rebuild = True
+            for k in ("rtty_baud", "rtty_shift"):
+                if k in kw and kw[k] is not None:
+                    setattr(self, k, float(kw[k]))
+            if "rtty_reverse" in kw:
+                self.rtty_reverse = bool(kw["rtty_reverse"])
+            if self.mode == "RTTY" and ("rtty_shift" in kw or "mode" in kw) and "lo" not in kw:
+                half = self.rtty_shift / 2 + max(30.0, self.rtty_baud)
+                self.lo, self.hi = -half, half
                 rebuild = True
             if "freedv_mode" in kw:
                 self.freedv_mode = str(kw["freedv_mode"])
@@ -136,14 +160,16 @@ class VFO:
         fsd = self.tap.fs_out
         self.fsd = fsd
         self.audio_rate = d["rate"]
-        narrow = self.mode in ("AM", "SAM", "USB", "LSB", "CW", "FREEDV") or (
+        narrow = self.mode in ("AM", "SAM", "USB", "LSB", "CW", "FREEDV") or d.get("digital") in ("wsjt", "text") or (
             self.mode == "NFM" and span < 0.4 * fsd)
         self.iff = FIR(bandpass_taps(self.lo, self.hi, fsd)) if narrow else None
         self.dc = DCBlock(0.9995)
         self.last = np.complex64(0)
-        out_rate = 48000 if d.get("digital") == "dsd" else (8000 if d.get("digital") == "freedv" else self.audio_rate)
+        out_rate = {"dsd": 48000, "aprs": 48000, "freedv": 8000}.get(d.get("digital"), self.audio_rate)
         self.rs = Rational.for_rates(fsd, out_rate)
         self.rs_out_rate = out_rate
+        self.rs_listen = Rational.for_rates(out_rate, self.audio_rate) if d.get("digital") == "aprs" else None
+        self.tone_ph = 0.0
         self.deem = OnePole(75e-6, fsd) if self.mode == "WFM" else None
         self.hpf = SOS(sps.butter(4, 280, "high", fs=self.audio_rate, output="sos")) \
             if self.mode == "NFM" else None
@@ -185,7 +211,17 @@ class VFO:
     def _demod(self, iq):
         m = self.mode
         fsd = self.fsd
-        if m in ("NFM", "WFM") or MODES[m].get("digital") == "dsd":
+        dig = MODES[m].get("digital")
+        if dig == "text":
+            # native PSK31/RTTY decoder works on the complex baseband; the ear gets it at TEXT_TONE Hz
+            if self.decoder is not None:
+                self.decoder.feed_iq(iq)
+            n = np.arange(len(iq))
+            w = 2 * np.pi * TEXT_TONE / fsd
+            sh = (iq * np.exp(1j * (self.tone_ph + w * n))).real.astype(np.float32)
+            self.tone_ph = float((self.tone_ph + w * len(iq)) % (2 * np.pi))
+            return self.rs.process(sh)
+        if m in ("NFM", "WFM") or dig in ("dsd", "aprs"):
             prev = np.concatenate([[self.last], iq[:-1]])
             self.last = iq[-1] if len(iq) else self.last
             dph = np.angle(iq * np.conj(prev)).astype(np.float32)
@@ -195,7 +231,7 @@ class VFO:
                 if self.deemph:
                     a = self.deem.process(a)
                 return self.rs.process(a)
-            if MODES[m].get("digital") == "dsd":
+            if dig == "dsd":
                 return self.rs.process(hz / max(self.hi, 3000.0))
             return self.rs.process(hz / 5000.0)
         if m == "AM":
@@ -217,6 +253,20 @@ class VFO:
     def _post(self, a):
         d = MODES[self.mode]
         dig = d.get("digital")
+        if dig == "aprs":
+            # Dire Wolf gets every sample (it has its own carrier detect); the ear gets squelched NFM
+            if self.decoder is not None:
+                self.decoder.feed(a)
+            return self.gate_audio(self.rs_listen.process(a))
+        if dig == "wsjt":
+            # the slot decoder gets unprocessed audio at a steady level, never squelched
+            if self.decoder is not None and len(a):
+                r = float(np.sqrt(np.mean(a * a))) + 1e-9
+                self._feed_rms = r if self._feed_rms == 0 else 0.995 * self._feed_rms + 0.005 * r
+                self.decoder.feed(np.clip(a * (0.08 / self._feed_rms), -1, 1))
+            return self.gate_audio(self.agc.process(a))
+        if dig == "text":
+            return self.gate_audio(self.agc.process(a))
         if dig:
             # feed the external decoder; decoded audio is mixed in by the decoder callback
             if self.decoder is not None and self.sq_open:

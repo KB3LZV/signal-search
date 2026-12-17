@@ -28,11 +28,13 @@ DEFAULTS = {
     "keys": {"repeaterbook_token": "", "rb_contact_email": "", "rr_username": "",
              "rr_password": "", "rr_appkey": ""},
     "finder": {"radius_km": 60},
-    "decoders": {"dsd_path": "", "freedv_path": "", "per_call_recordings": False},
+    "decoders": {"dsd_path": "", "freedv_path": "", "direwolf_path": "", "jt9_path": "",
+                 "wsprd_path": "", "js8_path": "", "per_call_recordings": False},
     "rigctl": {"enabled": True, "port": 4532},
     "recordings_dir": "~/Documents/Signal Search/recordings" if IS_WINDOWS else "~/signal-search/recordings",
     "s_meter_offset": 0.0,
     "station": {"callsign": "", "grid": ""},
+    "aprs": {"is_enabled": False, "radius_km": 150},
 }
 
 

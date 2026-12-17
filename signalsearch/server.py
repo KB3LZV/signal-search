@@ -18,6 +18,7 @@ from aiohttp import web
 from . import __version__, decoders
 from .dsp.spectrum import view_frame
 from .dsp.vfo import MODES
+from .datamodes.aprs import AprsIs
 from .engine import Engine
 from .finder import Finder
 from .finder.extras import GPSD, EiBi
@@ -99,6 +100,8 @@ class Server:
         self.sweep_result = None
         self.pending_delete: dict[str, asyncio.TimerHandle] = {}
         self.bookmarks_path = os.path.join(cfg.data_dir, "bookmarks.json")
+        self.aprs_is = AprsIs(self.engine._aprs_packet)
+        self._aprs_key = None
 
     # ------------------------------------------------------------ plumbing
     def _emit_threadsafe(self, kind, payload):
@@ -148,6 +151,8 @@ class Server:
             self.broadcast(dict(t="decoder", **payload))
         elif kind == "event":
             self.broadcast(dict(t="event", **payload))
+        elif kind in ("aprs", "wsjt", "text"):
+            self.broadcast(dict(t=kind, **payload))
 
     def vfo_list(self):
         return [v.to_dict() for v in self.engine.vfos.values()]
@@ -453,6 +458,7 @@ class Server:
             patch.pop("source", None)
             self.cfg.update(patch)
             self._apply_gpsd()
+            self._apply_aprs_is()
             self.broadcast(dict(t="config", config=self.cfg.public(), finder=self.finder.status()))
         return web.json_response(self.cfg.public())
 
@@ -473,6 +479,7 @@ class Server:
                                       gps=self.gpsd.last if self.gpsd else None))
 
     def _broadcast_location(self):
+        self._apply_aprs_is()
         loc = self.cfg["location"]
         self.broadcast(dict(t="location", location=loc,
                             grid=to_grid(loc["lat"], loc["lon"]) if loc.get("lat") is not None else ""))
@@ -480,6 +487,34 @@ class Server:
     async def _gps_fix(self, fix):
         self.cfg.update({"location": dict(lat=fix["lat"], lon=fix["lon"], source="gps", label="GPS")})
         self._broadcast_location()
+
+    def _apply_aprs_is(self):
+        a = self.cfg.data.get("aprs", {})
+        loc = self.cfg["location"]
+        want = bool(a.get("is_enabled")) and loc.get("lat") is not None
+        key = (loc.get("lat"), loc.get("lon"), a.get("radius_km"), self.cfg["station"].get("callsign"))
+        if want and (self.aprs_is.task is None or key != self._aprs_key):
+            self.aprs_is.start(float(loc["lat"]), float(loc["lon"]), float(a.get("radius_km") or 150),
+                               self.cfg["station"].get("callsign", ""))
+            self._aprs_key = key
+        elif not want and self.aprs_is.task is not None:
+            self.aprs_is.stop()
+
+    async def api_data(self, request):
+        """Everything the data-mode panels need on load: APRS stations, packets, WSJT and text logs."""
+        e = self.engine
+        with e.aprs.lock:
+            packets = list(e.aprs.packets[-300:])
+            messages = list(e.aprs.messages[-100:])
+        loc = self.cfg["location"]
+        return web.json_response(dict(
+            stations=e.aprs.snapshot(), packets=packets, messages=messages,
+            aprs_is=dict(status=self.aprs_is.status, filter=self.aprs_is.filter,
+                         enabled=bool(self.cfg.data.get("aprs", {}).get("is_enabled")),
+                         radius_km=self.cfg.data.get("aprs", {}).get("radius_km", 150),
+                         need_location=loc.get("lat") is None),
+            wsjt=e.wsjt_log[-400:], text={str(k): v for k, v in e.text_log.items()},
+            tools=decoders.status(self.cfg.data)), dumps=lambda o: json.dumps(o, default=float))
 
     def _apply_gpsd(self):
         g = self.cfg["gpsd"]
@@ -575,6 +610,7 @@ class Server:
         await self.loop.run_in_executor(None, self.engine.start, None)
         self.meters_task = asyncio.ensure_future(self._meters())
         self._apply_gpsd()
+        self._apply_aprs_is()
         if self.cfg["rigctl"].get("enabled"):
             try:
                 self.rigctl = RigCtl(self, int(self.cfg["rigctl"].get("port", 4532)))
@@ -583,6 +619,7 @@ class Server:
                 log.warning("rigctl: %s", e)
 
     async def on_cleanup(self, app):
+        self.aprs_is.stop()
         self.engine.stop()
         for v in list(self.engine.vfos.values()):
             self.engine.delete_vfo(v.id)
@@ -606,6 +643,7 @@ class Server:
         r.add_route("*", "/api/recordings", self.api_recordings)
         r.add_get("/recordings/{name:.+}", self.recording_file)
         r.add_route("*", "/api/eibi", self.api_eibi)
+        r.add_get("/api/data", self.api_data)
         r.add_static("/static/", WEB)
         r.add_get("/sw.js", lambda req: web.FileResponse(os.path.join(WEB, "sw.js"),
                                                           headers={"Service-Worker-Allowed": "/"}))

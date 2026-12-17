@@ -12,6 +12,9 @@ import wave
 import numpy as np
 
 from . import decoders
+from .datamodes.aprs import DirewolfDecoder, Stations
+from .datamodes.textmodes import TextDecoder
+from .datamodes.wsjt import MODES as WSJT_MODES, SlotDecoder
 from .dsp.channelizer import Channelizer
 from .dsp.spectrum import SignalFinder, SpectrumAccumulator
 from .dsp.vfo import MODES, VFO
@@ -105,6 +108,9 @@ class Engine:
         self._dc = np.complex64(0)
         self._last_sig_scan = 0.0
         self._evt_t = {}
+        self.aprs = Stations()
+        self.wsjt_log = []          # recent FT8/JT65/... decodes, newest last
+        self.text_log = {}          # vfo id -> recent decoded PSK31/RTTY text
 
     # ---------------------------------------------------------------- source
     def start(self, spec: dict | None = None):
@@ -308,11 +314,11 @@ class Engine:
         v = self.vfos.get(int(vid))
         if not v:
             return None
-        old_mode, old_fdv = v.mode, v.freedv_mode
+        old = (v.mode, v.freedv_mode, v.rtty_baud, v.rtty_shift, v.rtty_reverse)
         if "freq" in kw:
             self.ensure_in_span(float(kw["freq"]))
         v.update(**kw)
-        if v.mode != old_mode or v.freedv_mode != old_fdv:
+        if (v.mode, v.freedv_mode, v.rtty_baud, v.rtty_shift, v.rtty_reverse) != old:
             self._sync_decoder(v)
         return v
 
@@ -342,10 +348,22 @@ class Engine:
                     raise RuntimeError("dsd-fme is not installed (run scripts/install-decoders.sh)")
                 rec = os.path.join(self.cfg.recordings_dir, "calls") if self.cfg["decoders"].get("per_call_recordings") else None
                 v.decoder = decoders.DSDDecoder(v, v.mode, self._decoder_event, tools["dsd"], rec)
-            else:
+            elif dig == "freedv":
                 if not tools["freedv"]:
                     raise RuntimeError("freedv_rx is not installed (run scripts/install-decoders.sh)")
                 v.decoder = decoders.FreeDVDecoder(v, v.freedv_mode, self._decoder_event, tools["freedv"])
+            elif dig == "aprs":
+                if not tools["direwolf"]:
+                    raise RuntimeError("Dire Wolf is not installed (sudo apt install direwolf)")
+                v.decoder = DirewolfDecoder(v, tools["direwolf"], self._aprs_packet, self._decoder_event)
+            elif dig == "wsjt":
+                tool = WSJT_MODES[v.mode][1]
+                if not tools[tool]:
+                    pkg = "js8call" if tool == "js8" else "wsjtx"
+                    raise RuntimeError(f"{tool} is not installed (sudo apt install {pkg})")
+                v.decoder = SlotDecoder(v, v.mode, tools[tool], self._wsjt_decodes, self._decoder_event)
+            elif dig == "text":
+                v.decoder = TextDecoder(v, v.mode, self._text)
         except Exception as e:
             self.emit("event", dict(vfo=v.id, level="error", text=str(e)))
 
@@ -357,6 +375,24 @@ class Engine:
         self._evt_t[v.id] = now
         v.dec_info = ev["info"]
         self.emit("decoder", dict(vfo=v.id, **ev))
+
+    # ---------------------------------------------------------------- data modes
+    def _aprs_packet(self, v, pkt, source="rf"):
+        st = self.aprs.add(pkt, source=source, freq=v.freq if v else None)
+        if v is not None:
+            v.dec_info = dict(v.decoder.info) if v.decoder else {}
+        self.emit("aprs", dict(vfo=v.id if v else None, pkt=dict(self.aprs.packets[-1]), station=st))
+
+    def _wsjt_decodes(self, v, decodes, info):
+        v.dec_info = dict(info)
+        self.wsjt_log = (self.wsjt_log + decodes)[-600:]
+        self.emit("wsjt", dict(vfo=v.id, decodes=decodes, info=info))
+
+    def _text(self, v, text, info):
+        v.dec_info = dict(info)
+        log = (self.text_log.get(v.id, "") + text)[-4000:]
+        self.text_log[v.id] = log
+        self.emit("text", dict(vfo=v.id, text=text, info=info))
 
     # ---------------------------------------------------------------- recording
     def _stamp(self):

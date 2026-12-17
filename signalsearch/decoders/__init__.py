@@ -197,5 +197,10 @@ class FreeDVDecoder(_Base):
 
 
 def status(cfg) -> dict:
-    return dict(dsd=find_tool("dsd-fme", cfg.get("decoders", {}).get("dsd_path")),
-                freedv=find_tool("freedv_rx", cfg.get("decoders", {}).get("freedv_path")))
+    d = cfg.get("decoders", {})
+    return dict(dsd=find_tool("dsd-fme", d.get("dsd_path")),
+                freedv=find_tool("freedv_rx", d.get("freedv_path")),
+                direwolf=find_tool("direwolf", d.get("direwolf_path")),
+                jt9=find_tool("jt9", d.get("jt9_path")),
+                wsprd=find_tool("wsprd", d.get("wsprd_path")),
+                js8=find_tool("js8", d.get("js8_path")))

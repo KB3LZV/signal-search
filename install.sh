@@ -2,12 +2,14 @@
 # Signal Search installer for Raspberry Pi 5 (Raspberry Pi OS Bookworm 64-bit), Debian 12 and Ubuntu 24.04.
 #
 #   ./install.sh                         everything: app, SoapySDR + RTL-SDR/Airspy/HackRF/SoapyRemote modules,
-#                                        and the DSD-FME + FreeDV digital voice decoders (~10 min to build on a Pi 5)
+#                                        the DSD-FME + FreeDV digital voice decoders (~10 min to build on a Pi 5),
+#                                        and the data-mode tools: Dire Wolf (APRS), WSJT-X (FT8/FT4/JT65/JT9/WSPR),
+#                                        JS8Call (JS8). PSK31 and RTTY are built in.
 #   ./install.sh --sdrplay download      also download + install the SDRplay API 3.15.2 (RSP1A/RSPdx/RSPduo…)
 #                                        and SoapySDRPlay3; you accept SDRplay's licence when it runs
 #   ./install.sh --sdrplay ~/Downloads/SDRplay_RSP_API-Linux-3.15.2.run   (same, with a file you downloaded)
 #   ./install.sh --rtl-v4                build the RTL-SDR Blog driver (needed for RTL-SDR Blog V4 dongles)
-#   ./install.sh --no-decoders           skip building the digital voice decoders
+#   ./install.sh --no-decoders           skip the digital voice decoders and data-mode tools
 #   ./install.sh --no-service            don't install the systemd service
 set -euo pipefail
 
@@ -88,6 +90,16 @@ if [ "$DECODERS" = 1 ]; then
   say "Digital voice decoders (DSD-FME + FreeDV)"
   if ! bash "$APP_DIR/scripts/install-decoders.sh"; then
     DECODER_NOTE="  ⚠ The digital voice decoders did not build. Analog modes work; retry with: scripts/install-decoders.sh --force"
+  fi
+  say "Data-mode tools (Dire Wolf for APRS, WSJT-X for FT8/FT4/JT65/JT9/WSPR, JS8Call for JS8)"
+  # --no-install-recommends keeps the WSJT-X / JS8Call desktop extras off a headless Pi
+  for p in direwolf wsjtx js8call; do
+    sudo apt-get install -y --no-install-recommends "$p" >/dev/null 2>&1 && echo "  ✓ $p" || echo "  - $p not available from apt, skipped"
+  done
+  # weak-signal modes need an accurate clock
+  if command -v timedatectl >/dev/null && ! timedatectl show -p NTPSynchronized --value 2>/dev/null | grep -q yes; then
+    sudo timedatectl set-ntp true 2>/dev/null || true
+    echo "  ⓘ Turned on network time sync (FT8 and friends need the clock within about a second)"
   fi
 fi
 

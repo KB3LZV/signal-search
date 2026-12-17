@@ -107,6 +107,30 @@ async def run(port):
                         sweep = d
             ok = bool(sweep and sweep["state"] == "done" and sweep["result"]["signals"])
             check("HF band sweep", ok, f"{len(sweep['result']['signals']) if ok else sweep}")
+            # data modes: every one can be selected; ones whose tool is missing say so instead of breaking
+            tools = dev["decoders"]
+            need = {"APRS": "direwolf", "FT8": "jt9", "FT4": "jt9", "JT65": "jt9", "JT9": "jt9", "WSPR": "wsprd", "JS8": "js8"}
+            bad = []
+            for mode in ("PSK31", "RTTY", "APRS", "FT8", "FT4", "JT65", "JT9", "WSPR", "JS8"):
+                await ws.send_str(json.dumps({"t": "vfo.set", "id": vid, "freq": 14.074e6 if mode != "APRS" else 144.39e6, "mode": mode}))
+                errs, t0 = [], time.time()
+                while time.time() - t0 < 1.2:
+                    try:
+                        m = await ws.receive(timeout=1.2)
+                    except asyncio.TimeoutError:
+                        break
+                    if m.type == aiohttp.WSMsgType.TEXT:
+                        d = json.loads(m.data)
+                        if d["t"] == "event" and d.get("level") == "error":
+                            errs.append(d["text"])
+                expected = mode in need and not tools.get(need[mode])
+                if bool(errs) != expected:
+                    bad.append(f"{mode}: {errs or 'no missing-tool message'}")
+            check("data modes switch cleanly", not bad, str(bad))
+            async with s.get(base + "/api/data") as r:
+                dd = await r.json()
+                check("data-mode history API", r.status == 200 and "stations" in dd and "wsjt" in dd)
+            await ws.send_str(json.dumps({"t": "vfo.set", "id": vid, "freq": 146.94e6, "mode": "NFM"}))
             # digital decoder (only if DSD-FME is installed)
             if dev["decoders"].get("dsd"):
                 await ws.send_str(json.dumps({"t": "vfo.set", "id": vid, "freq": 146.94e6, "mode": "DMR"}))

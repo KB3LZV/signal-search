@@ -12,6 +12,11 @@ Use it on the computer it runs on, or from any phone, tablet or computer on your
 ## What it does
 
 - **Every common mode.** AM, synchronous AM, USB, LSB, CW, narrow FM and broadcast FM. Digital voice covers DMR, P25 Phase 1, YSF (Fusion), NXDN 48/96, D-STAR and FreeDV (700D/700E/1600/700C). There's an "auto" digital mode too.
+- **Data modes** (the **Data** panel):
+  - **APRS** with a live map. Dire Wolf decodes 1200-baud packets off the air; stations show with their symbol, callsign, track, speed, altitude and weather. Messages and a packet log are kept too, and you can add stations heard by internet gateways near you (APRS-IS, receive only).
+  - **FT8, FT4, JT65, JT9 and WSPR** through WSJT-X's own decoders, and **JS8** through JS8Call's. Decodes arrive at the end of each UTC slot in a table, CQs are highlighted, and every station with a grid square goes on a world map with its distance.
+  - **PSK31 and RTTY** decoded inside Signal Search, with automatic tuning correction (AFC). RTTY has 45.45/50/75/100 baud, 170–850 Hz shift and reverse.
+  - One-tap calling frequencies for every mode and band.
 - **Better DSP.** A shared FFT channelizer gives brick-wall channel filters and runs several receivers at once on a Pi 5. Each receiver has adjustable passband edges you can drag on the spectrum, fast/medium/slow AGC with look-ahead, and spectral noise reduction. There's also an automatic notch for carriers and heterodynes, a manual notch, a wideband noise blanker, a CTCSS tone filter, FM de-emphasis, and automatic or manual squelch.
 - **Frequency Finder.** Set your location by typing coordinates or a grid square, tapping the map, or using a USB GPS (gpsd). It then lists the repeaters and channels around you on a map:
   - Amateur and GMRS repeaters from **RepeaterBook**
@@ -88,7 +93,7 @@ The service runs as `signal-search` (`sudo systemctl status signal-search`). Set
 The installer puts everything in `%LOCALAPPDATA%\SignalSearch`, and no admin rights are needed apart from the firewall rule. It installs a private Python with SoapySDR, the RTL-SDR, Airspy, Airspy HF+, HackRF and SoapyRemote drivers, and DSD-FME for DMR, P25, YSF, NXDN and D-STAR. Settings are kept in `%APPDATA%\SignalSearch` and recordings in `Documents\Signal Search`.
 
 - **RTL-SDR and HackRF** need the WinUSB driver once. Install it with [Zadig](https://zadig.akeo.ie); for an RTL-SDR, choose "Bulk-In, Interface (Interface 0)".
-- **Not on Windows yet:** SDRplay RSPs (there is no ready-made SoapySDR module for Windows) and FreeDV. Use the Pi/Linux install for those, or serve the RSP from a Linux machine with SoapyRemote.
+- **Not on Windows yet:** SDRplay RSPs (there is no ready-made SoapySDR module for Windows), FreeDV, APRS and the WSJT-X modes. PSK31 and RTTY work on Windows. Use the Pi/Linux install for those, or serve the RSP from a Linux machine with SoapyRemote.
 - Options for PowerShell: `windows\install.ps1 -AutoStart` starts it at log-in, and `-NoDecoders` skips DSD-FME. To uninstall, run `windows\uninstall.cmd`.
 
 ## Setting up the Frequency Finder
@@ -120,8 +125,12 @@ Location comes from what you type, a grid square, a tap on the map, or a USB GPS
 | Zoom / pan | Ctrl+wheel or `+`/`−`, drag | pinch, drag |
 | Filter width | drag the passband edges | presets in Controls |
 | Re-centre the radio | double-click the spectrum | – |
+| Step up / down the band | turn the tuning knob, or the ‹ › buttons (hold to repeat), « » for 10 steps | same |
+| Jump to the next signal | ⏮ / ⏭ SEEK | same |
 
-Clicking near a detected signal snaps to its centre.
+Clicking near a detected signal snaps to its centre. The knob moves one STEP per click; spin it fast and it speeds up, hold Shift for ×10.
+
+**Data modes:** pick the mode under **Mode → Data**, then use a calling-frequency button in the **Data** panel. FT8 and the other WSJT modes need the receiver's clock right to within about a second (the installer turns on network time). PSK31 and RTTY: click right on the signal in the waterfall (for RTTY, halfway between its two tones).
 
 ## Troubleshooting
 
@@ -147,13 +156,15 @@ Clicking near a detected signal snaps to its centre.
 SDR ─▶ reader thread ─▶ DSP thread: DC removal ▸ noise blanker ▸ overlap-save FFT
                                      ├─▶ spectrum / waterfall / signal detection ─▶ browsers (binary WS)
                                      └─▶ per-receiver bin extraction ▸ filter ▸ demod ▸ AGC/NR ─▶ audio (binary WS)
-                                                                         └─▶ DSD-FME / freedv_rx (subprocess)
+                                                                         ├─▶ DSD-FME / freedv_rx / direwolf (subprocess)
+                                                                         ├─▶ jt9 / wsprd / js8 (once per UTC slot)
+                                                                         └─▶ PSK31 / RTTY (built in)
 aiohttp server: REST API, WebSocket, Frequency Finder (RepeaterBook, RadioReference SOAP, FCC Area API), EiBi, gpsd, rigctl
 ```
 
 Python 3 + NumPy/SciPy on the server; plain JavaScript (no build step) in the browser; Leaflet for maps. Everything the interface needs, fonts included, is served from the Pi, so it works with no internet. Maps and the online data sources do need internet.
 
-Run the tests with `python3 tests/test_dsp.py`, `python3 tests/smoke_server.py` and `python3 tests/test_decoders.py`. The decoder test makes a real FreeDV 700D transmission, plays it through the receiver and checks it decodes; it also starts DSD-FME in every digital mode. The smoke test is end-to-end: it starts the server on the demo band and checks the spectrum, audio, receivers, Finder, band sweep and the DSD-FME decoder. GitHub Actions runs on every push. It runs the full Linux installer, decoder builds included, on Debian 12 arm64 (like Raspberry Pi OS 64-bit), Debian 13 and Ubuntu 24.04, with the decoder tests on each. It also runs the DSD and end-to-end tests on Linux, the DSP tests on 32-bit ARM, and the full Windows installer.
+Run the tests with `python3 tests/test_dsp.py`, `python3 tests/smoke_server.py`, `python3 tests/test_decoders.py` and `python3 tests/test_datamodes.py`. The data-mode test makes real APRS packets with Dire Wolf's `gen_packets`, FM-modulates them and checks the stations appear; makes an FT8 transmission with `ft8sim`, plays it through the receiver lined up with the real 15-second slot and checks `jt9` decodes it; decodes simulated JT65 and WSPR; and sends PSK31 and RTTY with tuning errors through the receiver. The decoder test makes a real FreeDV 700D transmission, plays it through the receiver and checks it decodes; it also starts DSD-FME in every digital mode. The smoke test is end-to-end: it starts the server on the demo band and checks the spectrum, audio, receivers, Finder, band sweep and the DSD-FME decoder. GitHub Actions runs on every push. It runs the full Linux installer, decoder builds included, on Debian 12 arm64 (like Raspberry Pi OS 64-bit), Debian 13 and Ubuntu 24.04, with the decoder and data-mode tests on each. It also runs the DSD and end-to-end tests on Linux, the DSP tests on 32-bit ARM, and the full Windows installer.
 
 ## Roadmap
 
@@ -170,6 +181,9 @@ It builds on the following projects, used under their own licences:
 - [SoapySDR](https://github.com/pothosware/SoapySDR)
 - [DSD-FME](https://github.com/lwvmobile/dsd-fme)
 - [codec2 / FreeDV](https://github.com/drowe67/codec2)
+- [Dire Wolf](https://github.com/wb2osz/direwolf) (APRS)
+- [WSJT-X](https://wsjt.sourceforge.io/) (FT8, FT4, JT65, JT9, WSPR) and [JS8Call](http://js8call.com/) (JS8)
+- PSK31 varicode and Baudot tables as used by [fldigi](https://www.w1hkj.org/)
 - [Leaflet](https://leafletjs.com)
 - Exo 2, Inter, JetBrains Mono and DSEG fonts (SIL OFL)
 - [EiBi](http://www.eibispace.de) schedules

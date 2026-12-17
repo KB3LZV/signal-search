@@ -1,5 +1,6 @@
 // Signal Search main controller
 import { AudioOut } from './audio.js';
+import { DATA_MODES, DataPanel, WSJT } from './datamodes.js';
 import { FinderPanel } from './finder.js';
 import { Knob } from './knob.js';
 import { renderBookmarks, renderRecordings, renderScanner, renderSearch, renderSettings, renderShortwave, renderSignals } from './panels.js';
@@ -9,13 +10,16 @@ import { $, $$, api, clamp, esc, fmtFreq, fmtHz, h, parseFreq, throttle, toast }
 
 const STEPS = [10, 100, 500, 1000, 2500, 5000, 6250, 12500, 25000, 100000];
 const MODE_GROUPS = [['Analog', ['NFM', 'AM', 'USB', 'LSB', 'CW', 'WFM', 'SAM']],
-  ['Digital voice', ['DMR', 'P25', 'YSF', 'NXDN', 'NXDN96', 'DSTAR', 'DIGAUTO', 'FREEDV']]];
+  ['Digital voice', ['DMR', 'P25', 'YSF', 'NXDN', 'NXDN96', 'DSTAR', 'DIGAUTO', 'FREEDV']],
+  ['Data', ['FT8', 'FT4', 'JT65', 'JT9', 'WSPR', 'JS8', 'PSK31', 'RTTY', 'APRS']]];
 const MODE_LABEL = { DIGAUTO: 'Auto', NXDN: 'NXDN48', DSTAR: 'D-Star', FREEDV: 'FreeDV' };
 const PRESETS = {
   AM: [3000, 4500, 6000, 8000, 10000], SAM: [3000, 4500, 6000, 8000, 10000],
   USB: [1800, 2400, 2700, 3000], LSB: [1800, 2400, 2700, 3000], CW: [100, 250, 500, 1000],
   NFM: [6250, 8500, 11000, 12500, 16000, 20000, 25000], WFM: [150000, 180000, 200000, 250000],
+  PSK31: [100, 200, 300, 500], RTTY: [300, 400, 600, 1000], APRS: [12500, 16000, 20000],
 };
+for (const m of WSJT) PRESETS[m] = [500, 2500, 3100];
 const BAND_HOME = { '160m': [1.9e6, 'LSB'], '80m': [3.85e6, 'LSB'], '60m': [5.357e6, 'USB'], '40m': [7.2e6, 'LSB'], '30m': [10.136e6, 'USB'],
   '20m': [14.25e6, 'USB'], '17m': [18.13e6, 'USB'], '15m': [21.3e6, 'USB'], '12m': [24.95e6, 'USB'], '10m': [28.4e6, 'USB'], '6m': [50.125e6, 'USB'],
   '2m': [146.52e6, 'NFM'], '1.25m': [223.5e6, 'NFM'], '70cm': [446e6, 'NFM'], 'Air': [121.5e6, 'AM'], 'Marine': [156.8e6, 'NFM'],
@@ -42,6 +46,7 @@ class App {
     this.meters = {};
     this.audio = new AudioOut();
     this.finder = new FinderPanel(this);
+    this.data = new DataPanel(this);
     this.$cursor = $('#cursorText'); this.$spanLabel = $('#spanLabel');
     this.scope = new Scope(this, { spec: $('#spec'), wf: $('#wf'), overlay: $('#overlay'), stack: $('#scopeStack') });
     this.smeter = new SMeter($('#smeter'));
@@ -146,6 +151,27 @@ class App {
     log.textContent = (log.textContent + '\n' + m.line).split('\n').slice(-60).join('\n');
     log.scrollTop = log.scrollHeight;
     this.renderDigital(m.info, true);
+  }
+  on_aprs(m) {
+    this.data.onAprs(m);
+    if (m.vfo === this.activeId) this.logLine(`${m.pkt.src}: ${m.pkt.type}${m.pkt.text ? ' ' + m.pkt.text : m.pkt.comment ? ' ' + m.pkt.comment : ''}`);
+  }
+  on_wsjt(m) {
+    this.data.onWsjt(m);
+    if (m.vfo === this.activeId) { for (const d of m.decodes.slice(-20)) this.logLine(`${d.snr > 0 ? '+' : ''}${d.snr} ${String(d.df).padStart(4)} ${d.msg}`); this.renderDigital(m.info, true); }
+  }
+  on_text(m) {
+    this.data.onText(m);
+    if (m.vfo !== this.activeId) return;
+    const log = $('#digiLog');
+    log.textContent = (log.textContent + m.text).slice(-3000);
+    log.scrollTop = log.scrollHeight;
+    this.renderDigital(m.info, true);
+  }
+  logLine(t) {
+    const log = $('#digiLog');
+    log.textContent = (log.textContent + '\n' + t).split('\n').slice(-60).join('\n');
+    log.scrollTop = log.scrollHeight;
   }
   on_sweep(m) {
     if (m.state === 'done') { this.sweep = m.result; this.sweepProgress = null; toast(`Sweep done · ${m.result.signals.length} signals`); }
@@ -396,12 +422,12 @@ class App {
 
   openPanel(name) {
     const titles = { search: 'Band search', finder: 'Frequency Finder', signals: 'Signals', bookmarks: 'Memories', scanner: 'Scanner', shortwave: 'Shortwave schedule',
-      recordings: 'Recordings', settings: 'Settings', more: 'More' };
+      recordings: 'Recordings', settings: 'Settings', more: 'More', data: 'Data modes' };
     if (this.panel === name && $('#drawer').classList.contains('open')) return this.closeDrawer();
     this.panel = name;
     $('#side').classList.remove('open');
     const d = $('#drawer'), body = $('#drawerBody');
-    d.classList.toggle('wide', name === 'finder');
+    d.classList.toggle('wide', name === 'finder' || name === 'data');
     $('#drawerTitle').textContent = titles[name] || name;
     d.classList.add('open');
     for (const b of $$('[data-panel]')) b.classList.toggle('on', b.dataset.panel === name);
@@ -414,9 +440,10 @@ class App {
     else if (name === 'shortwave') renderShortwave(this, body);
     else if (name === 'recordings') renderRecordings(this, body);
     else if (name === 'settings') renderSettings(this, body);
+    else if (name === 'data') this.data.render(body);
     else if (name === 'more') {
       body.innerHTML = '';
-      body.append(h('div', { class: 'list' }, ...[['search', 'Band search (sweep and search scan)'], ['bookmarks', 'Memories'], ['shortwave', 'Shortwave schedule'], ['recordings', 'Recordings'], ['settings', 'Settings']]
+      body.append(h('div', { class: 'list' }, ...[['search', 'Band search (sweep and search scan)'], ['data', 'Data modes (APRS, FT8, PSK31…)'], ['bookmarks', 'Memories'], ['shortwave', 'Shortwave schedule'], ['recordings', 'Recordings'], ['settings', 'Settings']]
         .map(([k, t]) => h('div', { class: 'item', onclick: () => this.openPanel(k) }, h('span', { class: 'nm' }, t), h('span'), h('span', {}, '›')))));
     }
   }
@@ -468,12 +495,16 @@ class App {
     $('#volSlider').value = v.volume; $('#volVal').textContent = Math.round(v.volume * 100) + '%';
     $('#muteBtn').classList.toggle('on', v.muted);
     $('#recBtn').classList.toggle('on', v.recording);
-    const digital = ['DMR', 'P25', 'YSF', 'NXDN', 'NXDN96', 'DSTAR', 'DIGAUTO', 'FREEDV'].includes(v.mode);
-    $('#digiCard').hidden = !digital;
-    if (digital) {
-      const tool = v.mode === 'FREEDV' ? this.decoders?.freedv : this.decoders?.dsd;
-      if (!tool) $('#digiInfo').innerHTML = `<span class="note err" style="grid-column:1/-1">${v.mode === 'FREEDV' ? 'freedv_rx' : 'dsd-fme'} is not installed on the receiver. Run scripts/install-decoders.sh.</span>`;
-    }
+    const voice = ['DMR', 'P25', 'YSF', 'NXDN', 'NXDN96', 'DSTAR', 'DIGAUTO', 'FREEDV'].includes(v.mode);
+    const data = DATA_MODES.includes(v.mode);
+    $('#digiCard').hidden = !voice && !data;
+    $('#digiTitle').textContent = data ? `${MODE_LABEL[v.mode] || v.mode} decoder` : 'Digital voice';
+    $('#digiOpen').hidden = !data;
+    if (this._digiMode !== v.mode + v.id) { this._digiMode = v.mode + v.id; $('#digiLog').textContent = ''; $('#digiInfo').innerHTML = ''; }
+    const need = v.mode === 'FREEDV' ? ['freedv', 'freedv_rx', 'scripts/install-decoders.sh'] : voice ? ['dsd', 'dsd-fme', 'scripts/install-decoders.sh']
+      : v.mode === 'APRS' ? ['direwolf', 'direwolf', 'sudo apt install direwolf'] : v.mode === 'WSPR' ? ['wsprd', 'wsprd', 'sudo apt install wsjtx']
+        : v.mode === 'JS8' ? ['js8', 'js8', 'sudo apt install js8call'] : WSJT.includes(v.mode) ? ['jt9', 'jt9', 'sudo apt install wsjtx'] : null;
+    if (need && this.decoders && !this.decoders[need[0]]) $('#digiInfo').innerHTML = `<span class="note err" style="grid-column:1/-1">${need[1]} is not installed on the receiver. Run: ${need[2]}</span>`;
     this.renderFilter(); this.renderFreq(); this.renderInfo();
   }
   renderDigital(info, running) {
@@ -488,12 +519,19 @@ class App {
     if (info.sync != null) rows.push(['Modem sync', String(info.sync) === '1' ? 'locked' : 'searching']);
     if (info.snr != null) rows.push(['SNR', `${info.snr} dB`]);
     if (info.enc) rows.push(['Encryption', 'ENC (muted)']);
+    if (info.packets != null) rows.push(['Packets', info.packets]);
+    if (info.last && typeof info.last === 'string') rows.push(['Last heard', info.last]);
+    if (info.slots != null) rows.push(['Slots decoded', info.slots]);
+    if (info.decodes != null) rows.push(['Decodes', `${info.decodes}${info.last_count != null ? ` (last slot ${info.last_count})` : ''}`]);
+    if (info.last_slot) rows.push(['Last slot', `${info.last_slot} UTC`]);
+    if (info.chars != null) rows.push(['Characters', info.chars]);
+    if (info.afc != null) rows.push(['AFC', `${info.afc > 0 ? '+' : ''}${info.afc} Hz`]);
     $('#digiInfo').innerHTML = rows.map(([k, x]) => `<b>${esc(k)}</b><span>${esc(x)}</span>`).join('');
     if (info.tg || info.src || info.call) $('#chanText').textContent = [info.tg && `TG ${info.tg}`, info.src && `ID ${info.src}`, info.call].filter(Boolean).join(' · ');
   }
   renderFilter() {
     const v = this.active(); if (!v) return;
-    const wide = v.mode === 'WFM', lim = wide ? 150000 : (['NFM', 'DMR', 'P25', 'YSF', 'NXDN', 'NXDN96', 'DSTAR', 'DIGAUTO'].includes(v.mode) ? 20000 : 10000);
+    const wide = v.mode === 'WFM', lim = wide ? 150000 : (['NFM', 'DMR', 'P25', 'YSF', 'NXDN', 'NXDN96', 'DSTAR', 'DIGAUTO', 'APRS'].includes(v.mode) ? 20000 : 10000);
     for (const [id, val] of [['#loSlider', v.lo], ['#hiSlider', v.hi]]) { const s = $(id); s.min = -lim; s.max = lim; s.step = wide ? 1000 : 10; s.value = val; }
     $('#loVal').textContent = fmtHz(v.lo); $('#hiVal').textContent = fmtHz(v.hi);
     $('#bwVal').textContent = fmtHz(v.hi - v.lo);
@@ -501,6 +539,7 @@ class App {
     for (const w of PRESETS[v.mode] || PRESETS.NFM) {
       pre.append(h('button', { class: Math.abs((v.hi - v.lo) - w) < 1 ? 'on' : '', onclick: () => {
         if (v.mode === 'USB' || v.mode === 'FREEDV') this.setFilter(100, 100 + w);
+        else if (WSJT.includes(v.mode)) this.setFilter(w > 600 ? 50 : 1250, w > 600 ? 50 + w : 1250 + w);
         else if (v.mode === 'LSB') this.setFilter(-100 - w, -100);
         else if (v.mode === 'CW') this.setFilter(700 - w / 2, 700 + w / 2);
         else this.setFilter(-w / 2, w / 2);
