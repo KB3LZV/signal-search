@@ -1,6 +1,7 @@
 // Signal Search main controller
 import { AudioOut } from './audio.js';
 import { FinderPanel } from './finder.js';
+import { Knob } from './knob.js';
 import { renderBookmarks, renderRecordings, renderScanner, renderSearch, renderSettings, renderShortwave, renderSignals } from './panels.js';
 import { SMeter } from './smeter.js';
 import { Scope } from './spectrum.js';
@@ -210,6 +211,18 @@ class App {
     this.renderFreq(); this.scope.updateMarks(); this.renderInfo();
   }
   stepTune(dir) { const v = this.active(); if (v) this.tune(this.snap(v.freq) + dir * this.step, { live: true }); }
+  seek(dir) {
+    // jump to the nearest detected signal above/below the current frequency
+    const v = this.active(); if (!v) return;
+    const gap = Math.max(this.step, (v.hi - v.lo) / 2);
+    const c = this.signals.filter(s => dir > 0 ? s.freq > v.freq + gap : s.freq < v.freq - gap)
+      .sort((a, b) => dir > 0 ? a.freq - b.freq : b.freq - a.freq);
+    if (c.length) { this.tune(this.snapToSignal(c[0].freq)); return; }
+    // nothing in view: move a screen-width along the band so new signals come into view
+    const w = this.scope.ve - this.scope.vs;
+    this.tune(this.snap(v.freq + dir * w * 0.8));
+    toast(dir > 0 ? 'No signal above · moved up the band' : 'No signal below · moved down the band');
+  }
   setMode(mode) {
     const v = this.active(); if (!v) return;
     this.send({ t: 'vfo.set', id: v.id, mode });
@@ -262,6 +275,17 @@ class App {
     const steps = $('#steps');
     for (const s of STEPS) steps.append(h('button', { 'data-v': s, onclick: () => { this.step = s; localStorage.setItem('ss.step', s); this.renderSteps(); } }, fmtHz(s).replace(' ', '')));
     this.renderSteps();
+    // tuning knob + buttons (press and hold the arrows to keep tuning)
+    this.knob = new Knob($('#knob'), n => this.stepTune(n));
+    const hold = (id, fn) => {
+      const b = $(id); let t1, t2;
+      const stop = () => { clearTimeout(t1); clearInterval(t2); b.classList.remove('held'); };
+      b.addEventListener('pointerdown', e => { e.preventDefault(); fn(); b.classList.add('held'); t1 = setTimeout(() => { t2 = setInterval(fn, 90); }, 420); });
+      for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(ev, stop);
+    };
+    hold('#stepUp', () => this.stepTune(1)); hold('#stepDn', () => this.stepTune(-1));
+    hold('#stepUp10', () => this.stepTune(10)); hold('#stepDn10', () => this.stepTune(-10));
+    $('#seekUp').onclick = () => this.seek(1); $('#seekDn').onclick = () => this.seek(-1);
     const bands = $('#bands');
     for (const b of QUICK_BANDS) bands.append(h('button', { onclick: () => { const [f, m] = BAND_HOME[b]; this.tune(f, { mode: m }); } }, b));
     // modes
@@ -400,7 +424,7 @@ class App {
 
   // ------------------------------------------------------------ rendering
   renderAll() { this.renderTabs(); this.renderActive(); this.scope.updateMarks(); }
-  renderSteps() { for (const b of $$('#steps button')) b.classList.toggle('on', +b.dataset.v === this.step); }
+  renderSteps() { for (const b of $$('#steps button')) b.classList.toggle('on', +b.dataset.v === this.step); $('#knobStep').textContent = `${fmtHz(this.step)} / click`; }
   renderScopeBar() {
     const s = this.scope;
     for (const b of $$('#viewSeg button')) b.classList.toggle('on', b.dataset.v === s.mode);

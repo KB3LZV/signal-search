@@ -139,6 +139,22 @@
         </div>
         <input id="freqInput" class="freq-input" hidden inputmode="decimal" placeholder="146.520 or 7074k">
       </div>
+      <div class="tunebox" aria-label="Tuning">
+        <div class="tune-col">
+          <button class="tbtn" id="seekDn" title="Jump to the next signal below">⏮<small>SEEK</small></button>
+          <button class="tbtn" id="stepDn10" title="Down 10 steps">«</button>
+          <button class="tbtn big" id="stepDn" title="Down one step (←)">‹</button>
+        </div>
+        <div class="knobwrap">
+          <canvas id="knob" tabindex="0" title="Turn to tune · Shift for ×10"></canvas>
+          <div class="knob-step" id="knobStep">12.5 kHz</div>
+        </div>
+        <div class="tune-col">
+          <button class="tbtn" id="seekUp" title="Jump to the next signal above">⏭<small>SEEK</small></button>
+          <button class="tbtn" id="stepUp10" title="Up 10 steps">»</button>
+          <button class="tbtn big" id="stepUp" title="Up one step (→)">›</button>
+        </div>
+      </div>
       <div class="meterbox"><canvas id="smeter" width="380" height="150"></canvas></div>
       <div class="quick">
         <div class="quick-row"><span class="qlabel">STEP</span><div class="steps" id="steps"></div></div>
