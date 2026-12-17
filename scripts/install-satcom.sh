@@ -67,7 +67,7 @@ fi
 say "Checking the SATCOM decoders"
 ok=1
 out="$(satdump 2>&1 </dev/null || true)"
-if have_satdump && echo "$out" | grep -qi "usage\|satdump"; then echo "  ✓ SatDump  $(command -v satdump)"
+if have_satdump && echo "$out" | grep -qi "usage\|satdump\|pipeline"; then echo "  ✓ SatDump  $(command -v satdump)"
 else echo "  ✗ SatDump did not run: $(echo "$out" | head -2)"; ok=0; fi
 out="$(iridium-extractor -h 2>&1 </dev/null || true)"
 if echo "$out" | grep -qi "usage"; then echo "  ✓ gr-iridium  $(command -v iridium-extractor)"
