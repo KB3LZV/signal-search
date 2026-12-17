@@ -99,6 +99,48 @@ class SoapySource(Source):
             self.dev.setAntenna(SOAPY_SDR_RX, 0, antenna)
         self.stream = None
         self.buf = None
+        self.hf_auto = self._detect_hf_direct()
+        self.direct_mode = None
+
+    # RTL-SDRs with an R820T/R820T2/R860 tuner (NESDR SMArt v5, RTL-SDR v3 and similar) reach HF by
+    # "direct sampling" the Q branch. Older SoapyRTLSDR builds (Debian 12's 0.3.3) don't switch it
+    # for you and report a 24 MHz floor, so Signal Search does it: below 24 MHz the radio is put in
+    # Q-branch direct sampling, above it back to the tuner.
+    HF_SWITCH = 24.0e6
+
+    def _detect_hf_direct(self):
+        if "rtlsdr" not in self.driver:
+            return False
+        try:
+            info = " ".join(f"{k}={v}" for k, v in dict(self.dev.getHardwareInfo()).items())
+        except Exception:
+            info = ""
+        if "blog v4" in f"{self.args} {self.label} {info}".lower():
+            return False                        # the RTL-SDR Blog V4 has its own HF upconverter
+        try:
+            keys = {s.key for s in self.dev.getSettingInfo()}
+            fr = self.dev.getFrequencyRange(SOAPY_SDR_RX, 0)
+            lo, hi = fr[0].minimum(), fr[-1].maximum()
+        except Exception:
+            return False
+        if "direct_samp" not in keys:
+            return False
+        if self.dev.readSetting("direct_samp") not in ("0", ""):
+            return False                    # the user chose a direct-sampling mode themselves
+        # R820T family: tuner from ~24 MHz to ~1.76 GHz (E4000 starts near 52 MHz and has no Q path)
+        return lo <= 24.5e6 and 1.7e9 < hi < 1.8e9 or (lo < 1e6 and hi < 1.8e9)
+
+    def _set_direct(self, f):
+        if not self.hf_auto:
+            return
+        want = "2" if f < self.HF_SWITCH else "0"
+        if want != self.direct_mode:
+            try:
+                self.dev.writeSetting("direct_samp", want)
+                self.direct_mode = want
+                log.info("RTL-SDR %s", "direct sampling (Q branch) for HF" if want == "2" else "tuner mode")
+            except Exception as e:
+                log.warning("could not switch direct sampling: %s", e)
 
     def open(self):
         d = self.dev
@@ -107,6 +149,8 @@ class SoapySource(Source):
             d.setBandwidth(SOAPY_SDR_RX, 0, self.rate)
         except Exception:
             pass
+        self.direct_mode = None
+        self._set_direct(self.center)
         d.setFrequency(SOAPY_SDR_RX, 0, self.center)
         try:
             d.setGainMode(SOAPY_SDR_RX, 0, self.gain_mode_auto)
@@ -145,6 +189,7 @@ class SoapySource(Source):
 
     def set_center(self, f):
         super().set_center(f)
+        self._set_direct(float(f))
         self.dev.setFrequency(SOAPY_SDR_RX, 0, float(f))
 
     def set_gain(self, name, value):
@@ -194,6 +239,9 @@ class SoapySource(Source):
             settings.insert(0, dict(key="antenna", name="Antenna", type=4, options=ants,
                                     value=dev.getAntenna(SOAPY_SDR_RX, 0)))
         fr = dev.getFrequencyRange(SOAPY_SDR_RX, 0)
-        d.update(label=self.label, driver=self.driver, gains=gains, settings=settings,
-                 freq_range=[fr[0].minimum(), fr[-1].maximum()] if fr else [0, 6e9])
+        rng = [fr[0].minimum(), fr[-1].maximum()] if fr else [0, 6e9]
+        if self.hf_auto:
+            rng = [100e3, max(rng[1], 1.7e9)]   # tuner range plus HF through direct sampling
+        d.update(label=self.label, driver=self.driver, gains=gains, settings=settings, freq_range=rng,
+                 hf_direct=self.hf_auto, direct_mode=self.direct_mode)
         return d
