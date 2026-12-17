@@ -123,6 +123,10 @@ class SatDumpDecoder:
         os.makedirs(os.path.join(self.tmp, "pipelines"))
         with open(os.path.join(self.tmp, "pipelines", "SignalSearch.json"), "w") as f:
             json.dump(_pipelines_json(None, self.out_port), f, indent=1)
+        # SatDump reads ./settings.json first: don't fetch satellite TLEs at start-up (they aren't
+        # needed here, and a slow download would hold up decoding for a minute or more)
+        with open(os.path.join(self.tmp, "settings.json"), "w") as f:
+            json.dump({"satdump_general": {"tle_update_interval": {"value": "Never"}}}, f)
         self.rx = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         self.rx.bind(("127.0.0.1", self.out_port))
         self.rx.settimeout(0.5)
