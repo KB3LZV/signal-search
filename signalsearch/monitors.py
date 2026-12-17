@@ -108,8 +108,9 @@ class MonitorManager:
             if abs(e.source.rate - plan["rate"]) > 1 and kind in ("ADSB", "VDL2"):
                 raise RuntimeError(f"The radio is running at {e.source.rate / 1e6:.3f} MSPS but "
                                    f"{KINDS[kind]['label']} needs exactly {plan['rate'] / 1e6:.1f} MSPS")
-            if kind == "IRIDIUM" and e.source.rate < 1.9e6:
-                raise RuntimeError("Iridium needs the radio at 2 MSPS or more")
+            if kind == "IRIDIUM" and e.source.rate % 250e3:
+                raise RuntimeError(f"Iridium needs a sample rate that is a multiple of 250 kHz; the radio is at "
+                                   f"{e.source.rate / 1e6:.3f} MSPS")
             act = dict(kind=kind, prev=prev, center=e.source.center, rate=e.source.rate, since=time.time(),
                        channels=plan.get("channels", []), band=band, region=region)
             loc = e.cfg["location"]
@@ -152,7 +153,8 @@ class MonitorManager:
             return dict(center=f - min(300e3, rate * 0.15), rate=rate, vfo=f)
         if kind == "IRIDIUM":
             from .datamodes import satcom
-            return dict(center=satcom.IRIDIUM_CENTER, rate=2.4e6)
+            # gr-iridium needs the rate to be a multiple of 250 kHz (25 ksym/s x 10): 2.0 MSPS suits every radio
+            return dict(center=satcom.IRIDIUM_CENTER, rate=2.0e6)
         if kind == "ADSB":
             return dict(center=1090e6, rate=2.4e6)
         if kind == "VDL2":
