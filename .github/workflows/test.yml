@@ -13,6 +13,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+      - name: Web app scripts parse (a syntax error in any module blanks the whole UI)
+        run: for f in web/js/*.js web/sw.js; do node --check --input-type=module < "$f" || { echo "::error file=$f::syntax error"; exit 1; }; done
       - run: pip install numpy scipy aiohttp websocket-client
       - run: python tests/test_dsp.py
       - run: python tests/smoke_server.py
